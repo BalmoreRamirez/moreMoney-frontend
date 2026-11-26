@@ -62,7 +62,17 @@
 
         <!-- Nombre y banco -->
         <p class="text-sm font-bold truncate w-full" style="color:var(--color-text-primary)">{{ t.nombre }}</p>
-        <p class="text-[11px] mb-4" style="color:var(--color-text-muted)">{{ t.banco }}</p>
+        <p class="text-[11px]" style="color:var(--color-text-muted)">{{ t.banco }}</p>
+        <div class="mb-4 mt-1 flex min-h-[22px] items-center justify-center">
+          <span
+            v-if="esTarjetaRecomendada(t)"
+            class="rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap"
+            style="background:var(--color-success-bg);color:var(--color-success)"
+            :title="detalleRecomendacion(t)"
+          >
+            Mejor hoy · {{ diasHastaPago(t) }} {{ diasHastaPago(t) === 1 ? 'día' : 'días' }}
+          </span>
+        </div>
 
         <!-- Donut ring -->
         <div class="ring-wrap relative mb-3">
@@ -98,11 +108,15 @@
 
         <div class="w-full my-3" style="border-top:1px solid var(--color-border)" />
 
-        <!-- Disponible + día pago -->
-        <div class="flex w-full justify-between text-left">
-          <div>
+        <!-- Disponible + días de corte y pago -->
+        <div class="grid w-full grid-cols-2 gap-x-3 gap-y-2 text-left sm:grid-cols-3">
+          <div class="col-span-2 sm:col-span-1">
             <p class="text-[10px] font-semibold uppercase tracking-wide" style="color:var(--color-text-muted)">Disponible</p>
             <p class="font-mono text-sm font-bold" style="color:var(--color-success)">{{ formatCurrency(t.saldo_disponible) }}</p>
+          </div>
+          <div class="text-right sm:text-center">
+            <p class="text-[10px] font-semibold uppercase tracking-wide" style="color:var(--color-text-muted)">Día corte</p>
+            <p class="font-mono text-sm font-bold" style="color:var(--color-text-primary)">{{ t.dia_corte }}</p>
           </div>
           <div class="text-right">
             <p class="text-[10px] font-semibold uppercase tracking-wide" style="color:var(--color-text-muted)">Día pago</p>
@@ -201,6 +215,7 @@ import { encodeUrlSegment } from '../utils/urlEncoding'
 import { useTarjetasStore } from '../stores/tarjetas'
 import TarjetaFormModal from '../components/TarjetaFormModal.vue'
 import { formatCurrency } from '../utils/currency'
+import { estimarPagoCompraHoy } from '../utils/tarjetaRecomendacion'
 import { useToast } from '../composables/useToast'
 
 const store  = useTarjetasStore()
@@ -208,6 +223,32 @@ const router = useRouter()
 const toast  = useToast()
 
 onMounted(() => store.fetchTarjetas())
+
+const recomendacionPorTarjeta = computed(() => {
+  const estimaciones = store.tarjetas
+    .map(tarjeta => ({ tarjeta, ...estimarPagoCompraHoy(tarjeta) }))
+    .filter(item => item.fechaPago && Number.isFinite(item.diasHastaPago))
+  const mayorMargen = Math.max(...estimaciones.map(item => item.diasHastaPago))
+  return Object.fromEntries(estimaciones.map(({ tarjeta, fechaPago, diasHastaPago }) => [
+    tarjeta.id,
+    { fechaPago, diasHastaPago, recomendada: diasHastaPago === mayorMargen },
+  ]))
+})
+
+function esTarjetaRecomendada(tarjeta) {
+  return recomendacionPorTarjeta.value[tarjeta.id]?.recomendada ?? false
+}
+
+function diasHastaPago(tarjeta) {
+  return recomendacionPorTarjeta.value[tarjeta.id]?.diasHastaPago ?? 0
+}
+
+function detalleRecomendacion(tarjeta) {
+  const estimacion = recomendacionPorTarjeta.value[tarjeta.id]
+  if (!estimacion) return ''
+  const fecha = estimacion.fechaPago.toLocaleDateString('es-SV')
+  return `Compra hecha hoy: pago estimado el ${fecha}`
+}
 
 // ── Donut helpers ──────────────────────────────────────────
 const CIRC = 2 * Math.PI * 40
