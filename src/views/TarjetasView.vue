@@ -63,14 +63,18 @@
         <!-- Nombre y banco -->
         <p class="text-sm font-bold truncate w-full" style="color:var(--color-text-primary)">{{ t.nombre }}</p>
         <p class="text-[11px]" style="color:var(--color-text-muted)">{{ t.banco }}</p>
-        <div class="mb-4 mt-1 flex min-h-[22px] items-center justify-center">
+        <div class="mb-3 mt-2 flex min-h-[24px] items-center justify-center">
           <span
-            v-if="esTarjetaRecomendada(t)"
-            class="rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap"
-            style="background:var(--color-success-bg);color:var(--color-success)"
+            v-if="tieneEstimacion(t)"
+            class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap"
+            :style="esTarjetaRecomendada(t)
+              ? 'background:var(--color-success-bg);color:var(--color-success);border:1px solid var(--color-success-border)'
+              : 'background:var(--color-surface-mid);color:var(--color-text-secondary);border:1px solid var(--color-border)'"
             :title="detalleRecomendacion(t)"
           >
-            Mejor hoy · {{ diasHastaPago(t) }} {{ diasHastaPago(t) === 1 ? 'día' : 'días' }}
+            <span class="material-symbols-outlined text-[13px]">{{ esTarjetaRecomendada(t) ? 'star' : 'event' }}</span>
+            <template v-if="esTarjetaRecomendada(t)">Mejor hoy · {{ diasHastaPago(t) }} {{ diasHastaPago(t) === 1 ? 'día' : 'días' }}</template>
+            <template v-else>{{ diasHastaPago(t) }} {{ diasHastaPago(t) === 1 ? 'día' : 'días' }} para pagar</template>
           </span>
         </div>
 
@@ -222,18 +226,24 @@ const store  = useTarjetasStore()
 const router = useRouter()
 const toast  = useToast()
 
-onMounted(() => store.fetchTarjetas())
+onMounted(() => { store.fetchTarjetas(); store.fetchTodas() })
 
 const recomendacionPorTarjeta = computed(() => {
-  const estimaciones = store.tarjetas
+  const estimaciones = store.todas
     .map(tarjeta => ({ tarjeta, ...estimarPagoCompraHoy(tarjeta) }))
     .filter(item => item.fechaPago && Number.isFinite(item.diasHastaPago))
-  const mayorMargen = Math.max(...estimaciones.map(item => item.diasHastaPago))
+  const mayorMargen = estimaciones.length
+    ? Math.max(...estimaciones.map(item => item.diasHastaPago))
+    : null
   return Object.fromEntries(estimaciones.map(({ tarjeta, fechaPago, diasHastaPago }) => [
     tarjeta.id,
     { fechaPago, diasHastaPago, recomendada: diasHastaPago === mayorMargen },
   ]))
 })
+
+function tieneEstimacion(tarjeta) {
+  return Boolean(recomendacionPorTarjeta.value[tarjeta.id])
+}
 
 function esTarjetaRecomendada(tarjeta) {
   return recomendacionPorTarjeta.value[tarjeta.id]?.recomendada ?? false

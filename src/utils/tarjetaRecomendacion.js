@@ -34,3 +34,29 @@ export function estimarPagoCompraHoy(tarjeta, ahora = new Date()) {
 
   return { fechaPago, diasHastaPago: diferenciaDias(hoy, fechaPago) }
 }
+
+/**
+ * Cortes de una tarjeta a la fecha dada: el último corte ocurrido (a pagar) y el siguiente
+ * (en proceso), cada uno con su fecha de pago según el ciclo del calendario.
+ */
+export function calcularCortesTarjeta(tarjeta, ahora = new Date()) {
+  const diaCorte = Number(tarjeta?.dia_corte)
+  const diaPago = Number(tarjeta?.dia_pago)
+  if (![diaCorte, diaPago].every(dia => Number.isInteger(dia) && dia >= 1 && dia <= 31)) return null
+
+  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate())
+  const corteMes = fechaLocalConDia(hoy.getFullYear(), hoy.getMonth(), diaCorte)
+  const corteActual = hoy >= corteMes
+    ? corteMes
+    : fechaLocalConDia(hoy.getFullYear(), hoy.getMonth() - 1, diaCorte)
+  const corteEnProceso = fechaLocalConDia(corteActual.getFullYear(), corteActual.getMonth() + 1, diaCorte)
+  const desplazamiento = diaPago <= diaCorte ? 1 : 0
+  const pagoDe = corte => fechaLocalConDia(corte.getFullYear(), corte.getMonth() + desplazamiento, diaPago)
+
+  return {
+    corteActual,
+    pagoCorteActual: pagoDe(corteActual),
+    corteEnProceso,
+    pagoCorteEnProceso: pagoDe(corteEnProceso),
+  }
+}

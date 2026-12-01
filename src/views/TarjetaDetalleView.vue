@@ -104,19 +104,37 @@
 
         <!-- CORTE A PAGAR -->
         <div class="fintech-card overflow-hidden">
-          <div class="flex items-center justify-between px-5 py-4 border-b" style="border-color:var(--color-border)">
-            <div class="flex items-center gap-2">
-              <span class="flex h-7 w-7 items-center justify-center rounded-lg" style="background:var(--color-alert-bg)">
-                <span class="material-symbols-outlined text-[15px]" style="color:var(--color-alert)">credit_card_clock</span>
-              </span>
-              <div>
-                <p class="text-sm font-semibold" style="color:var(--color-text-primary)">Corte a pagar</p>
-                <p class="text-[10px]" style="color:var(--color-text-muted)">hasta el día {{ data.tarjeta.dia_corte }} — {{ labelUltimoCorte }}</p>
+          <div class="px-5 pt-4 pb-3 border-b" style="border-color:var(--color-border)">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg" style="background:var(--color-alert-bg)">
+                  <span class="material-symbols-outlined text-[16px]" style="color:var(--color-alert)">credit_card_clock</span>
+                </span>
+                <div>
+                  <p class="text-sm font-semibold leading-tight" style="color:var(--color-text-primary)">Corte a pagar</p>
+                  <p class="text-[11px]" style="color:var(--color-text-muted)">Compras hasta el último corte</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="font-mono text-lg font-bold leading-tight" style="color:var(--color-alert)">{{ formatCurrency(totalCorteAPagar) }}</p>
+                <p class="text-[11px]" style="color:var(--color-text-muted)">{{ corteAPagar.length }} compra{{ corteAPagar.length !== 1 ? 's' : '' }}</p>
               </div>
             </div>
-            <div class="text-right">
-              <p class="font-mono text-base font-bold" style="color:var(--color-alert)">{{ formatCurrency(totalCorteAPagar) }}</p>
-              <p class="text-[10px]" style="color:var(--color-text-muted)">{{ corteAPagar.length }} compra{{ corteAPagar.length !== 1 ? 's' : '' }}</p>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <div class="flex items-center gap-2 rounded-lg px-3 py-2" style="background:var(--color-surface-mid)">
+                <span class="material-symbols-outlined text-[16px]" style="color:var(--color-text-muted)">content_cut</span>
+                <div>
+                  <p class="text-[10px] uppercase tracking-wide" style="color:var(--color-text-muted)">Fecha de corte</p>
+                  <p class="text-xs font-semibold" style="color:var(--color-text-primary)">{{ labelUltimoCorte }}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 rounded-lg px-3 py-2" style="background:var(--color-surface-mid)">
+                <span class="material-symbols-outlined text-[16px]" style="color:var(--color-alert)">event</span>
+                <div>
+                  <p class="text-[10px] uppercase tracking-wide" style="color:var(--color-text-muted)">Fecha de pago</p>
+                  <p class="text-xs font-semibold" style="color:var(--color-text-primary)">{{ labelPagoCorteActual }}</p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -175,19 +193,37 @@
 
         <!-- CORTE EN PROCESO -->
         <div class="fintech-card overflow-hidden">
-          <div class="flex items-center justify-between px-5 py-4 border-b" style="border-color:var(--color-border)">
-            <div class="flex items-center gap-2">
-              <span class="flex h-7 w-7 items-center justify-center rounded-lg" style="background:var(--color-brand-light)">
-                <span class="material-symbols-outlined text-[15px]" style="color:var(--color-brand)">schedule</span>
-              </span>
-              <div>
-                <p class="text-sm font-semibold" style="color:var(--color-text-primary)">Corte en proceso</p>
-                <p class="text-[10px]" style="color:var(--color-text-muted)">desde el día {{ data.tarjeta.dia_corte }} — acumulando</p>
+          <div class="px-5 pt-4 pb-3 border-b" style="border-color:var(--color-border)">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg" style="background:var(--color-brand-light)">
+                  <span class="material-symbols-outlined text-[16px]" style="color:var(--color-brand)">schedule</span>
+                </span>
+                <div>
+                  <p class="text-sm font-semibold leading-tight" style="color:var(--color-text-primary)">Corte en proceso</p>
+                  <p class="text-[11px]" style="color:var(--color-text-muted)">Compras acumulándose desde el corte</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="font-mono text-lg font-bold leading-tight" style="color:var(--color-brand)">{{ formatCurrency(totalCorteEnProceso) }}</p>
+                <p class="text-[11px]" style="color:var(--color-text-muted)">{{ corteEnProceso.length }} compra{{ corteEnProceso.length !== 1 ? 's' : '' }}</p>
               </div>
             </div>
-            <div class="text-right">
-              <p class="font-mono text-base font-bold" style="color:var(--color-brand)">{{ formatCurrency(totalCorteEnProceso) }}</p>
-              <p class="text-[10px]" style="color:var(--color-text-muted)">{{ corteEnProceso.length }} compra{{ corteEnProceso.length !== 1 ? 's' : '' }}</p>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <div class="flex items-center gap-2 rounded-lg px-3 py-2" style="background:var(--color-surface-mid)">
+                <span class="material-symbols-outlined text-[16px]" style="color:var(--color-text-muted)">content_cut</span>
+                <div>
+                  <p class="text-[10px] uppercase tracking-wide" style="color:var(--color-text-muted)">Fecha de corte</p>
+                  <p class="text-xs font-semibold" style="color:var(--color-text-primary)">{{ labelProximoCorte }}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 rounded-lg px-3 py-2" style="background:var(--color-surface-mid)">
+                <span class="material-symbols-outlined text-[16px]" style="color:var(--color-brand)">event</span>
+                <div>
+                  <p class="text-[10px] uppercase tracking-wide" style="color:var(--color-text-muted)">Fecha de pago</p>
+                  <p class="text-xs font-semibold" style="color:var(--color-text-primary)">{{ labelPagoCorteEnProceso }}</p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -283,6 +319,7 @@
               <p class="mt-1.5 text-[10px]" style="color:var(--color-text-muted)">
                 Cuota mensual:
                 <span class="font-mono" style="color:var(--color-text-secondary)">{{ formatCurrency(cuotaMonto(c)) }}</span>
+                <template v-if="ultimaCuotaAjustada(c) !== null"> · última: <span class="font-mono" style="color:var(--color-text-secondary)">{{ formatCurrency(ultimaCuotaAjustada(c)) }}</span></template>
               </p>
             </div>
           </div>
@@ -361,6 +398,7 @@ import { useTarjetasStore } from '../stores/tarjetas'
 import { useComprasStore }  from '../stores/compras'
 import { formatCurrency } from '../utils/currency'
 import { decodeUrlSegment } from '../utils/urlEncoding'
+import { calcularCortesTarjeta } from '../utils/tarjetaRecomendacion'
 import CompraNormalFormModal   from '../components/CompraNormalFormModal.vue'
 import CompraTasaCeroFormModal from '../components/CompraTasaCeroFormModal.vue'
 import { useToast } from '../composables/useToast'
@@ -461,35 +499,25 @@ const usagePct = computed(() => {
   return Math.min(100, Math.round((saldo_gastado / limite_credito) * 100))
 })
 const usageColor = computed(() => {
-  if (usagePct.value >= 90) return 'var(--color-danger)'
-  if (usagePct.value >= 70) return 'var(--color-alert)'
+  if (usagePct.value >= 80) return 'var(--color-danger)'
+  if (usagePct.value >= 50) return 'var(--color-alert)'
   return 'var(--color-success)'
 })
 
 // ── Lógica de cortes ──────────────────────────────────────
 // Último corte: si hoy >= dia_corte → corte de este mes; si no → corte del mes pasado
-const lastCutDate = computed(() => {
-  const dia   = data.value?.tarjeta?.dia_corte ?? 1
-  const today = new Date(); today.setHours(0, 0, 0, 0)
-  const cutThisMonth = new Date(today.getFullYear(), today.getMonth(), dia)
-  return today >= cutThisMonth
-    ? cutThisMonth
-    : new Date(today.getFullYear(), today.getMonth() - 1, dia)
-})
+const isoLocal = f => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`
+const cortes = computed(() => calcularCortesTarjeta(data.value?.tarjeta))
+const lastCutDate = computed(() => cortes.value?.corteActual ?? new Date(0))
 
-const labelUltimoCorte = computed(() => {
-  return lastCutDate.value.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
-})
+const formatoFecha = fecha => fecha ? fecha.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'
 
-const labelProximoPago = computed(() => {
-  const dia   = data.value?.tarjeta?.dia_pago ?? 1
-  const today = new Date(); today.setHours(0, 0, 0, 0)
-  const payThisMonth = new Date(today.getFullYear(), today.getMonth(), dia)
-  const next = today <= payThisMonth
-    ? payThisMonth
-    : new Date(today.getFullYear(), today.getMonth() + 1, dia)
-  return next.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
-})
+const labelUltimoCorte = computed(() => formatoFecha(cortes.value?.corteActual))
+const labelProximoCorte = computed(() => formatoFecha(cortes.value?.corteEnProceso))
+const labelPagoCorteActual = computed(() => formatoFecha(cortes.value?.pagoCorteActual))
+const labelPagoCorteEnProceso = computed(() => formatoFecha(cortes.value?.pagoCorteEnProceso))
+// El próximo pago es el del corte a pagar, el mismo que muestra su encabezado.
+const labelProximoPago = labelPagoCorteActual
 
 // Compras normales pendientes por corte
 const comprasPendientes = computed(() =>
@@ -510,12 +538,14 @@ const totalCorteEnProceso = computed(() => corteEnProceso.value.reduce((s, c) =>
 // Cuotas tasa cero pendientes del corte actual (primera cuota pendiente de cada compra)
 const cuotasCorteActual = computed(() => {
   const result = []
+  const limitePago = cortes.value ? isoLocal(cortes.value.pagoCorteActual) : null
   for (const c of (data.value?.compras_tasa_cero ?? [])) {
     if (c.estado !== 'activa') continue
     const primera = (c.cuotas ?? [])
       .filter(q => q.estado === 'pendiente')
       .sort((a, b) => a.numero_cuota - b.numero_cuota)[0]
-    if (!primera) continue
+    // Solo cuotas que vencen en o antes del pago de este corte; las posteriores aún no corresponden.
+    if (!primera || !limitePago || primera.fecha_estimada_pago > limitePago) continue
     result.push({
       cuotaId:     primera.id,
       nombre:      c.nombre,
@@ -527,7 +557,6 @@ const cuotasCorteActual = computed(() => {
   }
   return result
 })
-
 const totalCuotasCorte = computed(() =>
   cuotasCorteActual.value.reduce((s, q) => s + q.monto, 0)
 )
@@ -538,10 +567,20 @@ function cuotasPct(c) {
   if (!c.total_cuotas) return 0
   return Math.round((cuotasPagadas(c) / c.total_cuotas) * 100)
 }
-function cuotaMonto(c) {
-  return c.total_cuotas ? parseFloat(c.monto_total) / c.total_cuotas : 0
+function cuotasOrdenadas(c) {
+  return [...(c.cuotas ?? [])].sort((a, b) => a.numero_cuota - b.numero_cuota)
 }
-
+// Cuota regular y, si el redondeo ajusta la última, su monto distinto.
+function cuotaMonto(c) {
+  const q = cuotasOrdenadas(c)
+  return q.length ? parseFloat(q[0].monto_cuota) : (c.total_cuotas ? parseFloat(c.monto_total) / c.total_cuotas : 0)
+}
+function ultimaCuotaAjustada(c) {
+  const q = cuotasOrdenadas(c)
+  if (q.length < 2) return null
+  const ultima = parseFloat(q[q.length - 1].monto_cuota)
+  return ultima !== cuotaMonto(c) ? ultima : null
+}
 function formatDate(d) {
   if (!d) return '-'
   return new Date(d + 'T00:00:00').toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })

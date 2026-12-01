@@ -5,6 +5,7 @@ import api from '../utils/api'
 export const useTarjetasStore = defineStore('tarjetas', () => {
   const tarjetas    = ref([])
   const tarjeta     = ref(null)
+  const todas       = ref([])
   const total       = ref(0)
   const page        = ref(1)
   const totalPages  = ref(1)
@@ -27,6 +28,16 @@ export const useTarjetasStore = defineStore('tarjetas', () => {
     }
   }
 
+  // Todas las tarjetas (sin paginar) para comparaciones entre tarjetas, como la recomendación.
+  async function fetchTodas() {
+    try {
+      const { data } = await api.get('/tarjetas', { params: { page: 1, limit: 100 } })
+      todas.value = data.data
+    } catch {
+      todas.value = []
+    }
+  }
+
   async function fetchTarjeta(id) {
     loading.value = true
     error.value   = null
@@ -43,21 +54,21 @@ export const useTarjetasStore = defineStore('tarjetas', () => {
 
   async function createTarjeta(payload) {
     const { data } = await api.post('/tarjetas', payload)
-    await fetchTarjetas(page.value)
+    await Promise.all([fetchTarjetas(page.value), fetchTodas()])
     return data
   }
 
   async function updateTarjeta(id, payload) {
     const { data } = await api.put(`/tarjetas/${id}`, payload)
-    await fetchTarjetas(page.value)
+    await Promise.all([fetchTarjetas(page.value), fetchTodas()])
     return data
   }
 
   async function deleteTarjeta(id) {
     await api.delete(`/tarjetas/${id}`)
-    await fetchTarjetas(page.value)
+    await Promise.all([fetchTarjetas(page.value), fetchTodas()])
   }
 
-  return { tarjetas, tarjeta, total, page, totalPages, loading, error,
-           fetchTarjetas, fetchTarjeta, createTarjeta, updateTarjeta, deleteTarjeta }
+  return { tarjetas, tarjeta, todas, total, page, totalPages, loading, error,
+           fetchTarjetas, fetchTodas, fetchTarjeta, createTarjeta, updateTarjeta, deleteTarjeta }
 })
