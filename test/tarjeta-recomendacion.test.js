@@ -67,3 +67,70 @@ test('cortes en día de corte inexistente (31) y hoy igual al corte', () => {
   assert.equal(iso(c.pagoCorteActual), '2026-03-15')
   assert.equal(calcularCortesTarjeta({ dia_corte: null, dia_pago: 5 }), null)
 })
+
+import { estimarPagoDeCompra, clasificarPendientesTarjeta } from '../src/utils/tarjetaRecomendacion.js'
+
+test('fecha de pago de una compra según su ciclo (corte 24, pago 18)', () => {
+  const t = { dia_corte: 24, dia_pago: 18 }
+  assert.equal(iso(estimarPagoDeCompra(t, '2026-10-13')), '2026-11-18')
+  assert.equal(iso(estimarPagoDeCompra(t, '2026-10-24')), '2026-11-18')
+  assert.equal(iso(estimarPagoDeCompra(t, '2026-10-25')), '2026-12-18')
+  assert.equal(iso(estimarPagoDeCompra(t, '2026-12-28')), '2027-02-18')
+  assert.equal(estimarPagoDeCompra(t, 'x'), null)
+})
+
+test('separa vencido, a pagar y en proceso como el calendario (caso real 2026-12-01)', () => {
+  const t = { dia_corte: 24, dia_pago: 18 }
+  const r = clasificarPendientesTarjeta(t, {
+    compras: [
+      { id: 1, fecha_compra: '2026-10-13', monto: 316.95 }, // pago 18 nov: vencido
+      { id: 2, fecha_compra: '2026-10-24', monto: 10 },     // pago 18 nov: vencido
+      { id: 3, fecha_compra: '2026-10-25', monto: 22.85 },  // pago 18 dic
+      { id: 4, fecha_compra: '2026-11-03', monto: 2.1 },    // pago 18 dic
+      { id: 5, fecha_compra: '2026-11-25', monto: 5 },      // en proceso
+    ],
+    cuotas: [
+      { id: 'a', fecha: '2026-11-18', monto: 43.68 },       // vencida
+      { id: 'b', fecha: '2026-12-18', monto: 43.68 },       // a pagar
+      { id: 'c', fecha: '2027-01-18', monto: 43.68 },       // futura: no aparece
+    ],
+  }, new Date(2026, 11, 1))
+
+  assert.deepEqual(r.vencido.compras.map(c => c.id), [1, 2])
+  assert.deepEqual(r.aPagar.compras.map(c => c.id), [3, 4])
+  assert.deepEqual(r.enProceso.compras.map(c => c.id), [5])
+  assert.deepEqual(r.vencido.cuotas.map(c => c.id), ['a'])
+  assert.deepEqual(r.aPagar.cuotas.map(c => c.id), ['b'])
+  assert.equal(r.esDelCorteActual, true)
+  assert.equal(iso(r.proximoPago), '2026-12-18')
+})
+
+test('si el pago del último corte ya pasó, el próximo pago es el del corte en proceso', () => {
+  // corte 5, pago 20; hoy 25 dic: el pago del 20 dic ya pasó.
+  const t = { dia_corte: 5, dia_pago: 20 }
+  const r = clasificarPendientesTarjeta(t, {
+    compras: [
+      { id: 1, fecha_compra: '2026-11-30', monto: 50 },     // corte 5 dic, pago 20 dic: vencido
+      { id: 2, fecha_compra: '2026-12-10', monto: 30 },     // en proceso (corte 5 ene, pago 20 ene)
+    ],
+    cuotas: [
+      { id: 'a', fecha: '2026-12-20', monto: 10 },          // vencida
+      { id: 'b', fecha: '2027-01-20', monto: 10 },          // próximo pago
+    ],
+  }, new Date(2026, 11, 25))
+
+  assert.equal(r.esDelCorteActual, false)
+  assert.equal(iso(r.proximoPago), '2027-01-20')
+  assert.deepEqual(r.vencido.compras.map(c => c.id), [1])
+  assert.deepEqual(r.vencido.cuotas.map(c => c.id), ['a'])
+  assert.deepEqual(r.aPagar.compras, [])
+  assert.deepEqual(r.enProceso.compras.map(c => c.id), [2])
+  assert.deepEqual(r.enProceso.cuotas.map(c => c.id), ['b'])
+})
+
+test('una compra con pago hoy no está vencida', () => {
+  const t = { dia_corte: 24, dia_pago: 18 }
+  const r = clasificarPendientesTarjeta(t, { compras: [{ id: 1, fecha_compra: '2026-10-13', monto: 1 }] }, new Date(2026, 10, 18))
+  assert.deepEqual(r.aPagar.compras.map(c => c.id), [1])
+  assert.deepEqual(r.vencido.compras, [])
+})

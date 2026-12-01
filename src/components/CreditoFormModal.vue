@@ -50,6 +50,30 @@
             </div>
           </div>
 
+          <!-- Origen del crédito -->
+          <div>
+            <p class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide" style="color:var(--color-text-muted)">Origen del crédito</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                v-for="o in ORIGENES" :key="o.value" type="button"
+                class="rounded-lg px-3 py-2 text-xs font-medium transition-all"
+                :style="origen === o.value
+                  ? 'background:var(--color-brand-light);color:var(--color-brand);border:1px solid var(--color-brand-border)'
+                  : 'background:var(--color-surface-mid);color:var(--color-text-secondary);border:1px solid transparent'"
+                @click="origen = o.value"
+              >{{ o.label }}</button>
+            </div>
+          </div>
+
+          <div v-if="origen === 'tarjeta'">
+            <FloatLabel variant="on" class="block w-full"><select v-model.number="form.tarjeta_id" id="float-CreditoFormModal-tarjeta_id" required class="fintech-input w-full" :class="{ 'p-filled': form.tarjeta_id !== '' && form.tarjeta_id != null }">
+              <option v-for="t in tarjetasConCuentaPago" :key="t.id" :value="t.id">{{ t.nombre }} — disponible {{ formatCurrency(t.saldo_disponible) }}</option>
+            </select><label for="float-CreditoFormModal-tarjeta_id" class="text-xs" style="color:var(--color-text-secondary)">Tarjeta<span aria-hidden="true" style="color:var(--color-danger)"> *</span></label></FloatLabel>
+            <p v-if="!tarjetasConCuentaPago.length" class="mt-1 text-[11px]" style="color:var(--color-danger)">Ninguna tarjeta tiene cuenta de pago configurada.</p>
+            <p v-else-if="excedeDisponible" class="mt-1 text-[11px]" style="color:var(--color-danger)">El capital supera el disponible de la tarjeta.</p>
+            <p v-else class="mt-1 text-[11px]" style="color:var(--color-text-muted)">Las cuotas se pagan con el pago del corte de la tarjeta.</p>
+          </div>
+
           <div class="grid grid-cols-2 gap-3">
             <div>
 
@@ -111,6 +135,7 @@ import { buildFormRules } from '../utils/formValidation'
 import { todayDateInput } from '../utils/dates'
 import { ref, computed, watch } from 'vue'
 import { useCuentasStore } from '../stores/cuentas'
+import { useTarjetasStore } from '../stores/tarjetas'
 import { formatCurrency }  from '../utils/currency'
 import { calculateCreditSchedule } from '../utils/creditSchedule'
 
@@ -119,6 +144,14 @@ const emit  = defineEmits(['update:modelValue', 'saved'])
 
 const cuentasStore = useCuentasStore()
 const cuentas      = computed(() => cuentasStore.cuentas)
+const tarjetasStore = useTarjetasStore()
+const ORIGENES = [{ value: 'banco', label: 'Banco directo' }, { value: 'tarjeta', label: 'Sobre tarjeta' }]
+const origen = ref('banco')
+const tarjetasConCuentaPago = computed(() => tarjetasStore.todas.filter(t => t.cuenta_pago_id))
+const tarjetaElegida = computed(() => tarjetasConCuentaPago.value.find(t => t.id === form.value.tarjeta_id))
+const excedeDisponible = computed(() => origen.value === 'tarjeta'
+  && !!tarjetaElegida.value
+  && parseFloat(form.value.capital) > parseFloat(tarjetaElegida.value.saldo_disponible))
 
 const today = todayDateInput()
 const form  = ref({
@@ -129,6 +162,7 @@ const form  = ref({
   num_cuotas:   '',
   fecha_inicio: today,
   cuenta_id:    '',
+  tarjeta_id:   '',
   proposito_tipo: '',
 })
 const v$ = useVuelidate(buildFormRules(form, { required: { nombre: 'El nombre', tipo_interes: 'El tipo de interés', cuenta_id: 'La cuenta' }, positive: { capital: 'El capital' }, ranges: { tasa_display: { label: 'La tasa de interés', min: 0, max: 100 } }, integers: { num_cuotas: { label: 'El número de cuotas', min: 1 } }, dates: { fecha_inicio: 'La fecha de inicio' } }), form)
@@ -141,7 +175,9 @@ watch(() => props.modelValue, (open) => {
   v$.value.$reset()
   saving.value   = false
   errorMsg.value = ''
-  form.value     = { nombre: '', capital: '', tipo_interes: 'simple', tasa_display: '', num_cuotas: '', fecha_inicio: today, cuenta_id: '', proposito_tipo: '' }
+  form.value     = { nombre: '', capital: '', tipo_interes: 'simple', tasa_display: '', num_cuotas: '', fecha_inicio: today, cuenta_id: '', tarjeta_id: '', proposito_tipo: '' }
+  origen.value   = 'banco'
+  tarjetasStore.fetchTodas()
 })
 
 const resumen = computed(() => {
@@ -157,6 +193,10 @@ function close() { emit('update:modelValue', false) }
 
 async function submit() {
   if (!(await v$.value.$validate())) return
+  if (origen.value === 'tarjeta') {
+    if (!form.value.tarjeta_id) { errorMsg.value = 'Selecciona la tarjeta.'; return }
+    if (excedeDisponible.value) { errorMsg.value = 'El capital supera el disponible de la tarjeta.'; return }
+  }
   saving.value   = true
   errorMsg.value = ''
   try {
@@ -168,6 +208,7 @@ async function submit() {
       num_cuotas:     form.value.num_cuotas,
       fecha_inicio:   form.value.fecha_inicio,
       cuenta_id:      form.value.cuenta_id,
+      tarjeta_id:     origen.value === 'tarjeta' ? form.value.tarjeta_id : null,
       proposito_tipo: form.value.proposito_tipo || null,
     })
     close()

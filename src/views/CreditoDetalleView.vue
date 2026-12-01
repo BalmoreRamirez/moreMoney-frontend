@@ -33,6 +33,7 @@
           <p class="mt-1 text-sm" style="color:var(--color-text-muted)">
             {{ tipoLabel }} · {{ pctTasa(store.credito.tasa_mensual) }}% mensual ·
             {{ store.credito.num_cuotas }} cuotas · Cuenta: {{ store.credito.cuenta?.nombre }}
+            <template v-if="store.credito.tarjeta"> · Tarjeta: {{ store.credito.tarjeta.nombre }}</template>
           </p>
         </div>
       </div>
@@ -122,12 +123,13 @@
                 </td>
                 <td class="px-4 py-3 text-center">
                   <button
-                    v-if="cuota.estado === 'pendiente' && store.credito.estado === 'activo' && esSiguiente(cuota)"
+                    v-if="cuota.estado === 'pendiente' && store.credito.estado === 'activo' && !store.credito.tarjeta_id && esSiguiente(cuota)"
                     class="btn-brand rounded-lg px-3 py-1 text-[11px]"
                     @click="openPagar(cuota)"
                   >
                     Pagar
                   </button>
+                  <span v-else-if="cuota.estado === 'pendiente' && store.credito.tarjeta_id" class="text-[11px]" style="color:var(--color-text-muted)">Se paga en el corte</span>
                   <span v-else-if="cuota.estado === 'pendiente'" class="text-[11px]" style="color:var(--color-text-muted)">—</span>
                 </td>
               </tr>

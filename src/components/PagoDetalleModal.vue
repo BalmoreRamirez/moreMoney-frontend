@@ -88,6 +88,29 @@
               </div>
             </div>
 
+            <!-- Cuotas de créditos sobre tarjeta -->
+            <div v-if="store.detalle.cuotas_credito?.length">
+              <p class="mb-2 text-xs font-semibold uppercase tracking-wider" style="color:var(--color-text-secondary)">Cuotas de créditos del mes</p>
+              <div class="rounded-xl overflow-hidden" style="border:1px solid var(--color-border)">
+                <div
+                  v-for="cuota in store.detalle.cuotas_credito"
+                  :key="'cr-' + cuota.id"
+                  class="flex items-center justify-between px-4 py-2.5 text-sm"
+                  style="border-bottom:1px solid var(--color-border)"
+                >
+                  <div>
+                    <p style="color:var(--color-text-primary)">{{ cuota.credito.nombre }}</p>
+                    <p class="text-xs" style="color:var(--color-text-muted)">Cuota {{ cuota.numero_cuota }}/{{ cuota.credito.num_cuotas }} · {{ formatDate(cuota.fecha_estimada) }}</p>
+                  </div>
+                  <span class="font-mono font-semibold" style="color:var(--color-text-primary)">{{ formatCurrency(cuota.monto_total_cuota) }}</span>
+                </div>
+                <div class="flex items-center justify-between px-4 py-2.5" style="background:var(--color-surface-mid)">
+                  <span class="text-xs" style="color:var(--color-text-muted)">Subtotal créditos</span>
+                  <span class="font-mono text-sm font-semibold" style="color:var(--color-text-primary)">{{ formatCurrency(store.detalle.total_creditos) }}</span>
+                </div>
+              </div>
+            </div>
+
             <!-- Total -->
             <div class="flex items-center justify-between rounded-xl px-5 py-4" style="background:var(--color-success-bg);border:1px solid var(--color-success-border)">
               <span class="font-semibold" style="color:var(--color-text-primary)">Total a pagar</span>

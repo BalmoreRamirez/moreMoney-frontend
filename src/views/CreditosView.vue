@@ -101,7 +101,7 @@
             <div class="min-w-0">
               <p class="font-semibold truncate" style="color:var(--color-text-primary)">{{ c.nombre }}</p>
               <p class="text-[11px]" style="color:var(--color-text-muted)">
-                {{ c.tipo_interes === 'simple' ? 'Simple' : 'Compuesto' }} · {{ pctTasa(c.tasa_mensual) }}%/mes
+                {{ c.tipo_interes === 'simple' ? 'Simple' : 'Compuesto' }} · {{ pctTasa(c.tasa_mensual) }}%/mes<template v-if="c.tarjeta"> · Tarjeta {{ c.tarjeta.nombre }}</template>
               </p>
             </div>
           </div>

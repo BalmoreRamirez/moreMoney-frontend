@@ -76,7 +76,7 @@
               <div>
                 <p class="kpi-label" style="color:var(--color-alert)">Próximo pago · {{ labelProximoPago }}</p>
                 <p class="font-mono text-base font-bold leading-tight" style="color:var(--color-alert)">
-                  {{ formatCurrency(totalCorteAPagar + totalCuotasCorte) }}
+                  {{ formatCurrency(totalProximoPago) }}
                 </p>
               </div>
             </div>
@@ -99,8 +99,57 @@
         </div>
       </div>
 
+      <!-- ── Vencido ───────────────────────────────────────────── -->
+      <div v-if="hayVencido" class="fintech-card mt-8 overflow-hidden" style="border:1px solid var(--color-danger-border)">
+        <div class="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b" style="border-color:var(--color-border)">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg" style="background:var(--color-danger-bg)">
+              <span class="material-symbols-outlined text-[16px]" style="color:var(--color-danger)">warning</span>
+            </span>
+            <div>
+              <p class="text-sm font-semibold leading-tight" style="color:var(--color-text-primary)">Vencido</p>
+              <p class="text-[11px]" style="color:var(--color-text-muted)">Pagos cuya fecha ya pasó; confírmalos en el calendario</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-mono text-lg font-bold leading-tight" style="color:var(--color-danger)">{{ formatCurrency(totalVencido) }}</p>
+            <p class="text-[11px]" style="color:var(--color-text-muted)">{{ vencidoCompras.length + vencidoCuotas.length }} concepto{{ vencidoCompras.length + vencidoCuotas.length !== 1 ? 's' : '' }}</p>
+          </div>
+        </div>
+        <div
+          v-for="c in vencidoCompras"
+          :key="'v-' + c.id"
+          class="purchase-row group flex items-center justify-between px-5 py-3 gap-3"
+        >
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium truncate" style="color:var(--color-text-primary)">{{ c.nombre }}</p>
+            <p class="text-[11px]" style="color:var(--color-text-muted)">{{ formatDate(c.fecha_compra) }} · pago {{ formatoFecha(estimarPagoDeCompra(data.tarjeta, c.fecha_compra)) }}</p>
+          </div>
+          <div class="row-actions">
+            <button class="row-btn" @click.stop="startEditNormal(c)" title="Editar">
+              <span class="material-symbols-outlined text-[14px]">edit</span>
+            </button>
+            <button class="row-btn row-btn--danger" @click.stop="askDelete('normal', c)" title="Eliminar">
+              <span class="material-symbols-outlined text-[14px]">delete</span>
+            </button>
+          </div>
+          <span class="font-mono text-sm font-semibold shrink-0" style="color:var(--color-danger)">{{ formatCurrency(c.monto) }}</span>
+        </div>
+        <div
+          v-for="q in vencidoCuotas"
+          :key="'vq-' + q.cuotaId"
+          class="purchase-row flex items-center justify-between px-5 py-3 gap-3"
+        >
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium truncate" style="color:var(--color-text-primary)">{{ q.nombre }}</p>
+            <p class="text-[11px]" style="color:var(--color-text-muted)">Cuota {{ q.numeroCuota }}/{{ q.totalCuotas }} · venció {{ formatDate(q.fecha) }}</p>
+          </div>
+          <span class="font-mono text-sm font-semibold shrink-0" style="color:var(--color-danger)">{{ formatCurrency(q.monto) }}</span>
+        </div>
+      </div>
+
       <!-- ── Cortes ────────────────────────────────────────────── -->
-      <div class="mt-8 grid gap-5 lg:grid-cols-2">
+      <div class="grid gap-5 lg:grid-cols-2" :class="hayVencido ? 'mt-5' : 'mt-8'">
 
         <!-- CORTE A PAGAR -->
         <div class="fintech-card overflow-hidden">
@@ -168,7 +217,7 @@
             <template v-if="cuotasCorteActual.length">
               <div class="px-5 py-2 text-[10px] font-semibold uppercase tracking-wider"
                 style="background:var(--color-surface-mid);color:var(--color-text-muted)">
-                Cuotas tasa cero
+                Cuotas tasa cero y créditos
               </div>
               <div
                 v-for="q in cuotasCorteActual"
@@ -177,7 +226,7 @@
               >
                 <div class="min-w-0 flex-1">
                   <p class="text-sm font-medium truncate" style="color:var(--color-text-primary)">{{ q.nombre }}</p>
-                  <p class="text-[11px]" style="color:var(--color-text-muted)">Cuota {{ q.numeroCuota }}/{{ q.totalCuotas }} · {{ formatDate(q.fechaEstimada) }}</p>
+                  <p class="text-[11px]" style="color:var(--color-text-muted)">Cuota {{ q.numeroCuota }}/{{ q.totalCuotas }} · {{ formatDate(q.fecha) }}</p>
                 </div>
                 <span class="font-mono text-sm font-semibold shrink-0" style="color:var(--color-alert)">{{ formatCurrency(q.monto) }}</span>
               </div>
@@ -205,8 +254,8 @@
                 </div>
               </div>
               <div class="text-right">
-                <p class="font-mono text-lg font-bold leading-tight" style="color:var(--color-brand)">{{ formatCurrency(totalCorteEnProceso) }}</p>
-                <p class="text-[11px]" style="color:var(--color-text-muted)">{{ corteEnProceso.length }} compra{{ corteEnProceso.length !== 1 ? 's' : '' }}</p>
+                <p class="font-mono text-lg font-bold leading-tight" style="color:var(--color-brand)">{{ formatCurrency(totalCorteEnProceso + totalCuotasEnProceso) }}</p>
+                <p class="text-[11px]" style="color:var(--color-text-muted)">{{ corteEnProceso.length + cuotasEnProceso.length }} concepto{{ corteEnProceso.length + cuotasEnProceso.length !== 1 ? 's' : '' }}</p>
               </div>
             </div>
             <div class="mt-3 grid grid-cols-2 gap-2">
@@ -227,7 +276,7 @@
             </div>
           </div>
 
-          <div v-if="!corteEnProceso.length" class="flex items-center justify-center gap-2 py-8 text-sm" style="color:var(--color-text-muted)">
+          <div v-if="!corteEnProceso.length && !cuotasEnProceso.length" class="flex items-center justify-center gap-2 py-8 text-sm" style="color:var(--color-text-muted)">
             <span class="material-symbols-outlined text-[18px]">hourglass_empty</span>
             Sin compras en el siguiente corte
           </div>
@@ -252,9 +301,20 @@
               </div>
               <span class="font-mono text-sm font-semibold shrink-0" style="color:var(--color-brand)">{{ formatCurrency(c.monto) }}</span>
             </div>
+            <div
+              v-for="q in cuotasEnProceso"
+              :key="'ep-' + q.cuotaId"
+              class="purchase-row flex items-center justify-between px-5 py-3 gap-3"
+            >
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate" style="color:var(--color-text-primary)">{{ q.nombre }}</p>
+                <p class="text-[11px]" style="color:var(--color-text-muted)">Cuota {{ q.numeroCuota }}/{{ q.totalCuotas }} · {{ formatDate(q.fecha) }}</p>
+              </div>
+              <span class="font-mono text-sm font-semibold shrink-0" style="color:var(--color-brand)">{{ formatCurrency(q.monto) }}</span>
+            </div>
             <div class="flex items-center justify-between px-5 py-3" style="background:var(--color-surface-mid);border-top:1px solid var(--color-border)">
               <span class="text-xs font-semibold" style="color:var(--color-text-muted)">Acumulado</span>
-              <span class="font-mono font-bold" style="color:var(--color-brand)">{{ formatCurrency(totalCorteEnProceso) }}</span>
+              <span class="font-mono font-bold" style="color:var(--color-brand)">{{ formatCurrency(totalCorteEnProceso + totalCuotasEnProceso) }}</span>
             </div>
           </div>
         </div>
@@ -398,7 +458,7 @@ import { useTarjetasStore } from '../stores/tarjetas'
 import { useComprasStore }  from '../stores/compras'
 import { formatCurrency } from '../utils/currency'
 import { decodeUrlSegment } from '../utils/urlEncoding'
-import { calcularCortesTarjeta } from '../utils/tarjetaRecomendacion'
+import { calcularCortesTarjeta, clasificarPendientesTarjeta, estimarPagoDeCompra } from '../utils/tarjetaRecomendacion'
 import CompraNormalFormModal   from '../components/CompraNormalFormModal.vue'
 import CompraTasaCeroFormModal from '../components/CompraTasaCeroFormModal.vue'
 import { useToast } from '../composables/useToast'
@@ -506,9 +566,7 @@ const usageColor = computed(() => {
 
 // ── Lógica de cortes ──────────────────────────────────────
 // Último corte: si hoy >= dia_corte → corte de este mes; si no → corte del mes pasado
-const isoLocal = f => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`
 const cortes = computed(() => calcularCortesTarjeta(data.value?.tarjeta))
-const lastCutDate = computed(() => cortes.value?.corteActual ?? new Date(0))
 
 const formatoFecha = fecha => fecha ? fecha.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'
 
@@ -517,49 +575,64 @@ const labelProximoCorte = computed(() => formatoFecha(cortes.value?.corteEnProce
 const labelPagoCorteActual = computed(() => formatoFecha(cortes.value?.pagoCorteActual))
 const labelPagoCorteEnProceso = computed(() => formatoFecha(cortes.value?.pagoCorteEnProceso))
 // El próximo pago es el del corte a pagar, el mismo que muestra su encabezado.
-const labelProximoPago = labelPagoCorteActual
+const labelProximoPago = computed(() => formatoFecha(pendientes.value?.proximoPago))
 
-// Compras normales pendientes por corte
+// Pendientes de la tarjeta repartidos como el calendario: vencido, a pagar (próximo pago) y en proceso.
 const comprasPendientes = computed(() =>
   (data.value?.compras_normales ?? []).filter(c => c.estado === 'pendiente')
 )
 
-const corteAPagar = computed(() =>
-  comprasPendientes.value.filter(c => new Date(c.fecha_compra + 'T00:00:00') <= lastCutDate.value)
-)
-
-const corteEnProceso = computed(() =>
-  comprasPendientes.value.filter(c => new Date(c.fecha_compra + 'T00:00:00') > lastCutDate.value)
-)
-
-const totalCorteAPagar    = computed(() => corteAPagar.value.reduce((s, c) => s + parseFloat(c.monto), 0))
-const totalCorteEnProceso = computed(() => corteEnProceso.value.reduce((s, c) => s + parseFloat(c.monto), 0))
-
-// Cuotas tasa cero pendientes del corte actual (primera cuota pendiente de cada compra)
-const cuotasCorteActual = computed(() => {
+// Todas las cuotas pendientes (tasa cero activas y créditos activos sobre esta tarjeta).
+const cuotasPendientes = computed(() => {
   const result = []
-  const limitePago = cortes.value ? isoLocal(cortes.value.pagoCorteActual) : null
   for (const c of (data.value?.compras_tasa_cero ?? [])) {
     if (c.estado !== 'activa') continue
-    const primera = (c.cuotas ?? [])
-      .filter(q => q.estado === 'pendiente')
-      .sort((a, b) => a.numero_cuota - b.numero_cuota)[0]
-    // Solo cuotas que vencen en o antes del pago de este corte; las posteriores aún no corresponden.
-    if (!primera || !limitePago || primera.fecha_estimada_pago > limitePago) continue
-    result.push({
-      cuotaId:     primera.id,
-      nombre:      c.nombre,
-      numeroCuota: primera.numero_cuota,
-      totalCuotas: c.total_cuotas,
-      fechaEstimada: primera.fecha_estimada_pago,
-      monto:       parseFloat(primera.monto_cuota),
-    })
+    for (const q of (c.cuotas ?? [])) {
+      if (q.estado !== 'pendiente') continue
+      result.push({
+        cuotaId: q.id, nombre: c.nombre, numeroCuota: q.numero_cuota, totalCuotas: c.total_cuotas,
+        fecha: q.fecha_estimada_pago, monto: parseFloat(q.monto_cuota),
+      })
+    }
   }
-  return result
+  for (const cr of (data.value?.creditos ?? [])) {
+    if (cr.estado !== 'activo') continue
+    for (const q of (cr.cuotas ?? [])) {
+      if (q.estado !== 'pendiente') continue
+      result.push({
+        cuotaId: 'cr-' + q.id, nombre: cr.nombre + ' (crédito)', numeroCuota: q.numero_cuota, totalCuotas: cr.num_cuotas,
+        fecha: q.fecha_estimada, monto: parseFloat(q.monto_total_cuota),
+      })
+    }
+  }
+  return result.sort((x, y) => x.fecha.localeCompare(y.fecha) || x.numeroCuota - y.numeroCuota)
 })
-const totalCuotasCorte = computed(() =>
-  cuotasCorteActual.value.reduce((s, q) => s + q.monto, 0)
-)
+
+const pendientes = computed(() => clasificarPendientesTarjeta(data.value?.tarjeta, {
+  compras: comprasPendientes.value,
+  cuotas: cuotasPendientes.value,
+}))
+
+const sumar = (items, campo) => +items.reduce((s, i) => s + parseFloat(i[campo]), 0).toFixed(2)
+
+const corteAPagar          = computed(() => pendientes.value?.aPagar.compras ?? [])
+const corteEnProceso       = computed(() => pendientes.value?.enProceso.compras ?? [])
+const cuotasCorteActual    = computed(() => pendientes.value?.aPagar.cuotas ?? [])
+const cuotasEnProceso      = computed(() => pendientes.value?.enProceso.cuotas ?? [])
+const vencidoCompras       = computed(() => pendientes.value?.vencido.compras ?? [])
+const vencidoCuotas        = computed(() => pendientes.value?.vencido.cuotas ?? [])
+
+const totalCorteAPagar     = computed(() => sumar(corteAPagar.value, 'monto'))
+const totalCuotasCorte     = computed(() => sumar(cuotasCorteActual.value, 'monto'))
+const totalCorteEnProceso  = computed(() => sumar(corteEnProceso.value, 'monto'))
+const totalCuotasEnProceso = computed(() => sumar(cuotasEnProceso.value, 'monto'))
+const totalVencido         = computed(() => +(sumar(vencidoCompras.value, 'monto') + sumar(vencidoCuotas.value, 'monto')).toFixed(2))
+const hayVencido           = computed(() => vencidoCompras.value.length + vencidoCuotas.value.length > 0)
+
+// «Próximo pago»: el del corte a pagar; si su pago ya pasó, el del corte en proceso.
+const totalProximoPago = computed(() => pendientes.value?.esDelCorteActual === false
+  ? +(totalCorteEnProceso.value + totalCuotasEnProceso.value).toFixed(2)
+  : +(totalCorteAPagar.value + totalCuotasCorte.value).toFixed(2))
 
 // ── Tasa cero helpers ─────────────────────────────────────
 function cuotasPagadas(c) { return c.cuotas?.filter(q => q.estado === 'pagada').length ?? 0 }

@@ -60,3 +60,63 @@ export function calcularCortesTarjeta(tarjeta, ahora = new Date()) {
     pagoCorteEnProceso: pagoDe(corteEnProceso),
   }
 }
+
+const isoLocal = fecha => `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`
+
+/** Fecha de pago estimada de una compra hecha en `fechaIso` (YYYY-MM-DD), según el ciclo del calendario. */
+export function estimarPagoDeCompra(tarjeta, fechaIso) {
+  const diaCorte = Number(tarjeta?.dia_corte)
+  const diaPago = Number(tarjeta?.dia_pago)
+  const partes = String(fechaIso ?? '').slice(0, 10).split('-').map(Number)
+  if (partes.length !== 3 || partes.some(n => !Number.isInteger(n))) return null
+  if (![diaCorte, diaPago].every(dia => Number.isInteger(dia) && dia >= 1 && dia <= 31)) return null
+
+  const [year, month, day] = partes
+  const corteMes = fechaLocalConDia(year, month - 1, diaCorte)
+  const compra = new Date(year, month - 1, day)
+  const corte = compra <= corteMes ? corteMes : fechaLocalConDia(year, month, diaCorte)
+  return fechaLocalConDia(corte.getFullYear(), corte.getMonth() + (diaPago <= diaCorte ? 1 : 0), diaPago)
+}
+
+/**
+ * Reparte lo pendiente de una tarjeta en: vencido (su pago ya pasó), a pagar (próximo pago)
+ * y en proceso (compras posteriores al último corte). `compras` usa `fecha_compra`; `cuotas` usa `fecha`.
+ */
+export function clasificarPendientesTarjeta(tarjeta, { compras = [], cuotas = [] } = {}, ahora = new Date()) {
+  const cortes = calcularCortesTarjeta(tarjeta, ahora)
+  if (!cortes) return null
+
+  const hoy = isoLocal(new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()))
+  const corteActual = isoLocal(cortes.corteActual)
+  // Si el pago del último corte ya pasó, el próximo pago es el del corte en proceso.
+  const esDelCorteActual = isoLocal(cortes.pagoCorteActual) >= hoy
+  const proximoPago = esDelCorteActual ? cortes.pagoCorteActual : cortes.pagoCorteEnProceso
+  const finMesProximoPago = isoLocal(new Date(proximoPago.getFullYear(), proximoPago.getMonth() + 1, 0))
+
+  const resultado = {
+    cortes,
+    proximoPago,
+    esDelCorteActual,
+    vencido: { compras: [], cuotas: [] },
+    aPagar: { compras: [], cuotas: [] },
+    enProceso: { compras: [], cuotas: [] },
+  }
+
+  for (const compra of compras) {
+    const fecha = String(compra.fecha_compra).slice(0, 10)
+    if (fecha > corteActual) {
+      resultado.enProceso.compras.push(compra)
+      continue
+    }
+    const pago = estimarPagoDeCompra(tarjeta, fecha)
+    resultado[isoLocal(pago) < hoy ? 'vencido' : 'aPagar'].compras.push(compra)
+  }
+
+  for (const cuota of cuotas) {
+    const fecha = String(cuota.fecha).slice(0, 10)
+    if (fecha < hoy) resultado.vencido.cuotas.push(cuota)
+    else if (fecha <= finMesProximoPago) resultado[esDelCorteActual ? 'aPagar' : 'enProceso'].cuotas.push(cuota)
+  }
+
+  return resultado
+}

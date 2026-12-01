@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import api from '../utils/api'
 import { useCuentasStore } from './cuentas'
+import { useTarjetasStore } from './tarjetas'
 
 export const useCreditosStore = defineStore('creditos', () => {
   const creditos = ref([])
@@ -37,13 +38,13 @@ export const useCreditosStore = defineStore('creditos', () => {
 
   async function createCredito(payload) {
     const { data } = await api.post('/creditos', payload)
-    await Promise.all([fetchCreditos(), useCuentasStore().fetchCuentas()])
+    await Promise.all([fetchCreditos(), useCuentasStore().fetchCuentas(), useTarjetasStore().fetchTodas()])
     return data
   }
 
   async function deleteCredito(id) {
     await api.delete(`/creditos/${id}`)
-    await Promise.all([fetchCreditos(), useCuentasStore().fetchCuentas()])
+    await Promise.all([fetchCreditos(), useCuentasStore().fetchCuentas(), useTarjetasStore().fetchTodas()])
   }
 
   async function pagarCuota(creditoId, cuotaId, payload) {
