@@ -134,3 +134,48 @@ test('una compra con pago hoy no está vencida', () => {
   assert.deepEqual(r.aPagar.compras.map(c => c.id), [1])
   assert.deepEqual(r.vencido.compras, [])
 })
+
+test('con el corte actual ya pagado, el próximo pago es el del corte en proceso con sus cuotas (caso DEMO QA)', () => {
+  // corte 23, pago 17; hoy 1 dic: el pago del 17 dic ya se confirmó (no quedan pendientes en ese ciclo).
+  const t = { dia_corte: 23, dia_pago: 17 }
+  const r = clasificarPendientesTarjeta(t, {
+    compras: [
+      { id: 1, fecha_compra: '2026-11-28', monto: 30 },     // en proceso
+      { id: 2, fecha_compra: '2026-12-01', monto: 12.75 },  // en proceso
+    ],
+    cuotas: [
+      { id: 'tc', fecha: '2027-01-17', monto: 100 },        // pago de enero
+      { id: 'cr', fecha: '2027-01-17', monto: 109 },        // pago de enero
+      { id: 'lejana', fecha: '2027-02-17', monto: 100 },    // aún no corresponde
+    ],
+  }, new Date(2026, 11, 1))
+
+  assert.equal(r.proximoEs, 'enProceso')
+  assert.equal(iso(r.proximoPago), '2027-01-17')
+  assert.deepEqual(r.aPagar.compras, [])
+  assert.deepEqual(r.aPagar.cuotas, [])
+  assert.deepEqual(r.enProceso.compras.map(c => c.id), [1, 2])
+  assert.deepEqual(r.enProceso.cuotas.map(c => c.id), ['tc', 'cr'])
+  assert.deepEqual(r.vencido.cuotas, [])
+})
+
+test('sin pendientes, el próximo pago es el del corte vigente (con $0)', () => {
+  const t = { dia_corte: 24, dia_pago: 18 }
+  const r = clasificarPendientesTarjeta(t, { compras: [], cuotas: [] }, new Date(2026, 11, 1))
+  assert.equal(r.proximoEs, 'aPagar')
+  assert.equal(iso(r.proximoPago), '2026-12-18')
+})
+
+test('con el corte a pagar vigente, sus cuotas del mes de pago no se mezclan con las del siguiente', () => {
+  const t = { dia_corte: 24, dia_pago: 18 }
+  const r = clasificarPendientesTarjeta(t, {
+    compras: [{ id: 1, fecha_compra: '2026-11-03', monto: 2.1 }],
+    cuotas: [
+      { id: 'dic', fecha: '2026-12-18', monto: 43.68 },
+      { id: 'ene', fecha: '2027-01-18', monto: 43.68 },
+    ],
+  }, new Date(2026, 11, 1))
+  assert.equal(r.proximoEs, 'aPagar')
+  assert.deepEqual(r.aPagar.cuotas.map(c => c.id), ['dic'])
+  assert.deepEqual(r.enProceso.cuotas.map(c => c.id), ['ene'])
+})

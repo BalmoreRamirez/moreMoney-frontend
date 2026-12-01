@@ -88,14 +88,14 @@ export function clasificarPendientesTarjeta(tarjeta, { compras = [], cuotas = []
 
   const hoy = isoLocal(new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()))
   const corteActual = isoLocal(cortes.corteActual)
-  // Si el pago del último corte ya pasó, el próximo pago es el del corte en proceso.
+  const finDeMes = fecha => isoLocal(new Date(fecha.getFullYear(), fecha.getMonth() + 1, 0))
+  // El pago del último corte sigue vigente si es hoy o posterior; si ya pasó, solo queda el del corte en proceso.
   const esDelCorteActual = isoLocal(cortes.pagoCorteActual) >= hoy
-  const proximoPago = esDelCorteActual ? cortes.pagoCorteActual : cortes.pagoCorteEnProceso
-  const finMesProximoPago = isoLocal(new Date(proximoPago.getFullYear(), proximoPago.getMonth() + 1, 0))
+  const finMesPagoActual = finDeMes(cortes.pagoCorteActual)
+  const finMesPagoEnProceso = finDeMes(cortes.pagoCorteEnProceso)
 
   const resultado = {
     cortes,
-    proximoPago,
     esDelCorteActual,
     vencido: { compras: [], cuotas: [] },
     aPagar: { compras: [], cuotas: [] },
@@ -112,11 +112,19 @@ export function clasificarPendientesTarjeta(tarjeta, { compras = [], cuotas = []
     resultado[isoLocal(pago) < hoy ? 'vencido' : 'aPagar'].compras.push(compra)
   }
 
+  // Las cuotas se asignan por el mes de su vencimiento, igual que el calendario.
   for (const cuota of cuotas) {
     const fecha = String(cuota.fecha).slice(0, 10)
     if (fecha < hoy) resultado.vencido.cuotas.push(cuota)
-    else if (fecha <= finMesProximoPago) resultado[esDelCorteActual ? 'aPagar' : 'enProceso'].cuotas.push(cuota)
+    else if (esDelCorteActual && fecha <= finMesPagoActual) resultado.aPagar.cuotas.push(cuota)
+    else if (fecha > (esDelCorteActual ? finMesPagoActual : hoy) && fecha <= finMesPagoEnProceso) resultado.enProceso.cuotas.push(cuota)
   }
+
+  // Próximo pago: el del corte a pagar si aún tiene algo pendiente; si no, el del corte en proceso.
+  const aPagarTieneAlgo = resultado.aPagar.compras.length + resultado.aPagar.cuotas.length > 0
+  const enProcesoTieneAlgo = resultado.enProceso.compras.length + resultado.enProceso.cuotas.length > 0
+  resultado.proximoEs = aPagarTieneAlgo || (esDelCorteActual && !enProcesoTieneAlgo) ? 'aPagar' : 'enProceso'
+  resultado.proximoPago = resultado.proximoEs === 'aPagar' ? cortes.pagoCorteActual : cortes.pagoCorteEnProceso
 
   return resultado
 }

@@ -629,8 +629,8 @@ const totalCuotasEnProceso = computed(() => sumar(cuotasEnProceso.value, 'monto'
 const totalVencido         = computed(() => +(sumar(vencidoCompras.value, 'monto') + sumar(vencidoCuotas.value, 'monto')).toFixed(2))
 const hayVencido           = computed(() => vencidoCompras.value.length + vencidoCuotas.value.length > 0)
 
-// «Próximo pago»: el del corte a pagar; si su pago ya pasó, el del corte en proceso.
-const totalProximoPago = computed(() => pendientes.value?.esDelCorteActual === false
+// «Próximo pago»: el primer pago pendiente (el del corte a pagar o, si ya se pagó, el del corte en proceso).
+const totalProximoPago = computed(() => pendientes.value?.proximoEs === 'enProceso'
   ? +(totalCorteEnProceso.value + totalCuotasEnProceso.value).toFixed(2)
   : +(totalCorteAPagar.value + totalCuotasCorte.value).toFixed(2))
 
