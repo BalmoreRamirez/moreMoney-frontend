@@ -1,10 +1,15 @@
 import { computed } from 'vue'
-import { helpers, required, decimal, integer, minValue, maxValue } from '@vuelidate/validators'
+import { helpers, required as requiredV, decimal as decimalV, integer as integerV, minValue, maxValue } from '@vuelidate/validators'
 
-const requiredRule = (label) => helpers.withMessage(`${label} es obligatorio.`, required)
-const decimalRule = (label) => helpers.withMessage(`${label} debe ser un número válido.`, decimal)
+// En Vuelidate 2 los validadores son objetos; para llamarlos dentro de reglas propias se usa su $validator.
+const required = requiredV.$validator
+const decimal = decimalV.$validator
+const integer = integerV.$validator
+
+const requiredRule = (label) => helpers.withMessage(`${label} es obligatorio.`, requiredV)
+const decimalRule = (label) => helpers.withMessage(`${label} debe ser un número válido.`, decimalV)
 const positiveRule = (label) => helpers.withMessage(`${label} debe ser mayor que cero.`, minValue(0.01))
-const integerRule = (label) => helpers.withMessage(`${label} debe ser un número entero.`, integer)
+const integerRule = (label) => helpers.withMessage(`${label} debe ser un número entero.`, integerV)
 const twoDecimalPlaces = (label) => helpers.withMessage(`${label} admite como máximo dos decimales.`, (value) => value === '' || value == null || Math.abs(Number(value) * 100 - Math.round(Number(value) * 100)) < 1e-8)
 
 /** Construye reglas comunes para formularios manteniendo opcionales los campos no declarados. */
@@ -39,7 +44,7 @@ export function buildFormRules(state, schema) {
       rules[field] = { ...(rules[field] ?? {}), required: helpers.withMessage(`${config.label} es obligatorio.`, (value) => !config.when() || required(value)), decimal: helpers.withMessage(`${config.label} debe ser un número válido.`, (value) => !config.when() || decimal(value)), positive: helpers.withMessage(`${config.label} debe ser mayor que cero.`, (value) => !config.when() || Number(value) >= 0.01), twoDecimalPlaces: helpers.withMessage(`${config.label} admite como máximo dos decimales.`, (value) => !config.when() || value === '' || value == null || Math.abs(Number(value) * 100 - Math.round(Number(value) * 100)) < 1e-8) }
     }
     for (const [field, config] of Object.entries(schema.conditionalInteger ?? {})) {
-      rules[field] = { ...(rules[field] ?? {}), required: helpers.withMessage(`${config.label} es obligatorio.`, (value) => !config.when() || required(value)), integer: helpers.withMessage(`${config.label} debe ser un número entero.`, (value) => !config.when() || integer(value)), minValue: helpers.withMessage(`${config.label}: mínimo ${config.min}.`, (value) => !config.when() || minValue(config.min)(value)), ...(config.max != null ? { maxValue: helpers.withMessage(`${config.label}: máximo ${config.max}.`, (value) => !config.when() || maxValue(config.max)(value)) } : {}) }
+      rules[field] = { ...(rules[field] ?? {}), required: helpers.withMessage(`${config.label} es obligatorio.`, (value) => !config.when() || required(value)), integer: helpers.withMessage(`${config.label} debe ser un número entero.`, (value) => !config.when() || integer(value)), minValue: helpers.withMessage(`${config.label}: mínimo ${config.min}.`, (value) => !config.when() || minValue(config.min).$validator(value)), ...(config.max != null ? { maxValue: helpers.withMessage(`${config.label}: máximo ${config.max}.`, (value) => !config.when() || maxValue(config.max).$validator(value)) } : {}) }
     }
     for (const [field, config] of Object.entries(schema.distinct ?? {})) {
       rules[field] = { ...(rules[field] ?? {}), distinct: helpers.withMessage(config.message, (value) => !value || value !== state.value[config.other]) }
