@@ -132,10 +132,10 @@
         </div>
 
         <!-- Grid de donut cards -->
-        <div v-if="tarjetasStore.tarjetas.length"
+        <div v-if="tarjetasStore.todas.length"
           class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
           <router-link
-            v-for="t in tarjetasStore.tarjetas"
+            v-for="t in tarjetasStore.todas"
             :key="t.id"
             :to="{ name: 'tarjeta-detalle', params: { id: encodeUrlSegment(t.id) } }"
             class="fintech-card flex flex-col items-center px-4 py-5 text-center card-link"
@@ -239,7 +239,7 @@ async function recargar() {
     await Promise.all([
       prestamosStore.fetchPrestamos({}),
       cuentasStore.fetchStats(anioActual, mesActual),
-      tarjetasStore.fetchTarjetas(1),
+      tarjetasStore.fetchTodas(),
     ])
   } catch {
     loadError.value = 'No se pudieron cargar los datos. Verifica tu conexión e intenta de nuevo.'
@@ -276,10 +276,10 @@ const totalEgresos = computed(() =>
 const CIRC = 2 * Math.PI * 40   // circumferencia del ring (r=40)
 
 const totalDisponible = computed(() =>
-  tarjetasStore.tarjetas.reduce((s, t) => s + parseFloat(t.saldo_disponible ?? 0), 0)
+  tarjetasStore.todas.reduce((s, t) => s + parseFloat(t.saldo_disponible ?? 0), 0)
 )
 const totalGastado = computed(() =>
-  tarjetasStore.tarjetas.reduce((s, t) => s + parseFloat(t.saldo_gastado ?? 0), 0)
+  tarjetasStore.todas.reduce((s, t) => s + parseFloat(t.saldo_gastado ?? 0), 0)
 )
 
 function pctGastado(t) {
