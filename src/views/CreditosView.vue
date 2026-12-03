@@ -6,7 +6,7 @@
         <h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Créditos recibidos</h1>
         <p class="mt-1 text-sm" style="color:var(--color-text-muted)">Préstamos que tomaste para cubrir gastos, con interés simple o compuesto.</p>
       </div>
-      <button class="btn-brand" @click="showFormModal = true">
+      <button class="btn-brand" @click="abrirNuevo">
         <span class="material-symbols-outlined text-[18px]">add</span>
         <span class="hidden sm:inline">Nuevo crédito</span>
       </button>
@@ -175,6 +175,14 @@
             </button>
             <button
               v-if="c.estado === 'activo' && c.cuotas_pagadas === 0"
+              class="icon-btn"
+              title="Editar"
+              @click.stop="abrirEditar(c)"
+            >
+              <span class="material-symbols-outlined text-[16px]">edit</span>
+            </button>
+            <button
+              v-if="c.estado === 'activo' && c.cuotas_pagadas === 0"
               class="icon-btn-danger"
               title="Eliminar"
               @click.stop="confirmDelete(c)"
@@ -187,7 +195,7 @@
     </AppDataTable>
 
     <!-- Modales -->
-    <CreditoFormModal v-model="showFormModal" @saved="onCrear" />
+    <CreditoFormModal v-model="showFormModal" :credito="editTarget" @saved="onGuardar" />
 
     <ConfirmDeleteModal
       v-if="deleteTarget"
@@ -252,11 +260,17 @@ function progresoPct(c) {
 }
 
 const showFormModal = ref(false)
-async function onCrear(payload) {
+const editTarget = ref(null)
+function abrirNuevo() { editTarget.value = null; showFormModal.value = true }
+function abrirEditar(c) { editTarget.value = c; showFormModal.value = true }
+
+async function onGuardar(payload) {
+  const editando = editTarget.value
   try {
-    await store.createCredito(payload)
-    toast.success('Crédito registrado')
-  } catch (e) { toast.fromError(e, 'No se pudo registrar el crédito') }
+    if (editando) await store.updateCredito(editando.id, payload)
+    else await store.createCredito(payload)
+    toast.success(editando ? 'Crédito actualizado' : 'Crédito registrado')
+  } catch (e) { toast.fromError(e, editando ? 'No se pudo actualizar el crédito' : 'No se pudo registrar el crédito') }
 }
 
 const deleteTarget   = ref(null)

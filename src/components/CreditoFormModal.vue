@@ -10,8 +10,8 @@
         class="relative w-full max-w-lg rounded-2xl p-6 shadow-card overflow-y-auto max-h-[90vh]"
         style="background:var(--color-surface);border:1px solid var(--color-border)"
       >
-        <h2 class="text-base font-semibold" style="color:var(--color-text-primary)">Nuevo crédito recibido</h2>
-        <p class="mt-1 text-xs" style="color:var(--color-text-secondary)">{{ origenFijo === 'tarjeta' ? 'Crédito tomado con fondos de una tarjeta.' : 'Préstamo que tú recibiste para cubrir un gasto.' }}</p>
+        <h2 class="text-base font-semibold" style="color:var(--color-text-primary)">{{ credito ? 'Editar crédito' : 'Nuevo crédito recibido' }}</h2>
+        <p class="mt-1 text-xs" style="color:var(--color-text-secondary)">{{ credito ? 'Solo se puede editar mientras no tenga cuotas pagadas; se regenera el cronograma.' : origenFijo === 'tarjeta' ? 'Crédito tomado con fondos de una tarjeta.' : 'Préstamo que tú recibiste para cubrir un gasto.' }}</p>
 
         <form novalidate class="mt-5 flex flex-col gap-4" @submit.prevent="submit">
           <div>
@@ -119,7 +119,7 @@
               Cancelar
             </button>
             <button type="submit" :disabled="saving" class="btn-brand flex-1 disabled:opacity-50">
-              {{ saving ? 'Guardando…' : 'Registrar crédito' }}
+              {{ saving ? 'Guardando…' : (credito ? 'Guardar cambios' : 'Registrar crédito') }}
             </button>
           </div>
         </form>
@@ -144,6 +144,8 @@ const props = defineProps({
   // Si es 'tarjeta', el formulario solo crea créditos sobre tarjeta (sin selector de origen).
   origenFijo: { type: String, default: '' },
   tarjetaIdInicial: { type: [Number, String], default: '' },
+  // Crédito a editar (SPEC-028); si es null, el formulario crea uno nuevo.
+  credito: { type: Object, default: null },
 })
 const emit  = defineEmits(['update:modelValue', 'saved'])
 
@@ -183,6 +185,16 @@ watch(() => props.modelValue, (open) => {
   form.value     = { nombre: '', capital: '', tipo_interes: 'simple', tasa_display: '', num_cuotas: '', fecha_inicio: today, cuenta_id: '', tarjeta_id: '', proposito_tipo: '' }
   origen.value   = props.origenFijo || 'banco'
   form.value.tarjeta_id = props.origenFijo === 'tarjeta' && props.tarjetaIdInicial ? Number(props.tarjetaIdInicial) : ''
+  if (props.credito) {
+    const c = props.credito
+    form.value = {
+      nombre: c.nombre, capital: parseFloat(c.capital), tipo_interes: c.tipo_interes,
+      tasa_display: parseFloat((parseFloat(c.tasa_mensual) * 100).toFixed(4)),
+      num_cuotas: c.num_cuotas, fecha_inicio: String(c.fecha_inicio).slice(0, 10),
+      cuenta_id: c.cuenta_id, tarjeta_id: c.tarjeta_id || '', proposito_tipo: c.proposito_tipo || '',
+    }
+    origen.value = c.tarjeta_id ? 'tarjeta' : 'banco'
+  }
   tarjetasStore.fetchTodas()
   cuentasStore.fetchCuentas()
 })

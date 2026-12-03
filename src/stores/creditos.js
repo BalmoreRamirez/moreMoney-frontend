@@ -42,6 +42,12 @@ export const useCreditosStore = defineStore('creditos', () => {
     return data
   }
 
+  async function updateCredito(id, payload) {
+    const { data } = await api.put(`/creditos/${id}`, payload)
+    await Promise.all([fetchCreditos(), useCuentasStore().fetchCuentas(), useTarjetasStore().fetchTodas()])
+    return data
+  }
+
   async function deleteCredito(id) {
     await api.delete(`/creditos/${id}`)
     await Promise.all([fetchCreditos(), useCuentasStore().fetchCuentas(), useTarjetasStore().fetchTodas()])
@@ -56,6 +62,6 @@ export const useCreditosStore = defineStore('creditos', () => {
 
   return {
     creditos, credito, loading, error,
-    fetchCreditos, fetchCredito, createCredito, deleteCredito, pagarCuota,
+    fetchCreditos, fetchCredito, createCredito, updateCredito, deleteCredito, pagarCuota,
   }
 })
