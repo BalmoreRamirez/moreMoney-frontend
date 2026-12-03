@@ -297,34 +297,41 @@ const navGroups = [
     ],
   },
   {
-    label: 'Tarjetas',
+    label: 'Cuentas y movimientos',
+    items: [
+      { to: { name: 'cuentas' },  icon: 'account_balance_wallet', label: 'Cuentas' },
+      { to: { name: 'ingresos' }, icon: 'payments',               label: 'Ingresos' },
+      { to: { name: 'egresos' },  icon: 'money_off',              label: 'Egresos' },
+    ],
+  },
+  {
+    label: 'Tarjetas y deudas',
     items: [
       { to: { name: 'tarjetas' },   icon: 'credit_card',    label: 'Tarjetas' },
       { to: { name: 'compras' },    icon: 'shopping_bag',   label: 'Compras' },
+      { to: { name: 'creditos' },   icon: 'credit_score',   label: 'Créditos' },
       { to: { name: 'calendario' }, icon: 'calendar_month', label: 'Calendario' },
     ],
   },
   {
-    label: 'Finanzas',
+    label: 'Préstamos a clientes',
     items: [
-      { to: { name: 'cuentas' },   icon: 'account_balance_wallet', label: 'Cuentas' },
-      { to: { name: 'ingresos' },  icon: 'payments',               label: 'Ingresos' },
-      { to: { name: 'egresos' },   icon: 'money_off',              label: 'Egresos' },
-      { to: { name: 'prestamos' }, icon: 'handshake',              label: 'Préstamos' },
-      { to: { name: 'clientes-prestamo' }, icon: 'group',           label: 'Clientes' },
-      { to: { name: 'creditos' },  icon: 'credit_score',           label: 'Créditos' },
+      { to: { name: 'prestamos' },         icon: 'handshake', label: 'Préstamos' },
+      { to: { name: 'clientes-prestamo' }, icon: 'group',     label: 'Clientes' },
     ],
   },
 ]
 
 const allNavItems = navGroups.flatMap(g => g.items)
 
-function isActive(to) {
-  if (to === '/') return route.path === '/'
-  return route.path.startsWith(to)
-}
-
-const currentNav  = computed(() => allNavItems.find((n) => isActive(n.to)))
+// La ruta de cada entrada se resuelve a su path; gana la más específica (todas cuelgan de /dashboard).
+const navPaths = allNavItems.map((n) => ({ item: n, path: router.resolve(n.to).path }))
+const currentNav = computed(() => {
+  const coincidencias = navPaths.filter(({ path }) => route.path === path || route.path.startsWith(path + '/'))
+  coincidencias.sort((a, b) => b.path.length - a.path.length)
+  return coincidencias[0]?.item
+})
+function isActive(to) { return !!currentNav.value && currentNav.value.to === to }
 const currentYear = new Date().getFullYear()
 
 const todayLabel = computed(() =>
