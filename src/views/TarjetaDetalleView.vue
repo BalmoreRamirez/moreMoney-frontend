@@ -336,19 +336,19 @@
             :style="tabDetalle === tab.key
               ? 'background:var(--color-success-bg);color:var(--color-success)'
               : 'background:var(--color-surface-high);color:var(--color-text-muted)'"
-          >{{ tab.key === 'tasa_cero' ? data.compras_tasa_cero.length : data.creditos.length }}</span>
+          >{{ tab.key === 'tasa_cero' ? comprasTasaCero.length : creditosTarjeta.length }}</span>
         </button>
       </div>
 
       <!-- ── Tasa cero ──────────────────────────────────────────── -->
       <div v-if="tabDetalle === 'tasa_cero'" class="mt-4">
-        <div v-if="!data.compras_tasa_cero.length" class="fintech-card flex items-center justify-center gap-2 py-8 text-sm" style="color:var(--color-text-muted)">
+        <div v-if="!comprasTasaCero.length" class="fintech-card flex items-center justify-center gap-2 py-8 text-sm" style="color:var(--color-text-muted)">
           <span class="material-symbols-outlined text-[18px]">info</span>
           Sin compras a tasa cero registradas
         </div>
 
         <div v-else class="space-y-3">
-          <div v-for="c in data.compras_tasa_cero" :key="c.id" class="fintech-card p-4">
+          <div v-for="c in comprasTasaCero" :key="c.id" class="fintech-card p-4">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0 flex-1">
                 <p class="font-semibold truncate" style="color:var(--color-text-primary)">{{ c.nombre }}</p>
@@ -397,13 +397,13 @@
 
       <!-- ── Créditos sobre la tarjeta ──────────────────────────── -->
       <div v-if="tabDetalle === 'creditos'" class="mt-4">
-        <div v-if="!data.creditos.length" class="fintech-card flex items-center justify-center gap-2 py-8 text-sm" style="color:var(--color-text-muted)">
+        <div v-if="!creditosTarjeta.length" class="fintech-card flex items-center justify-center gap-2 py-8 text-sm" style="color:var(--color-text-muted)">
           <span class="material-symbols-outlined text-[18px]">info</span>
           Sin créditos sobre esta tarjeta
         </div>
 
         <div v-else class="space-y-3">
-          <div v-for="cr in data.creditos" :key="cr.id" class="fintech-card p-4">
+          <div v-for="cr in creditosTarjeta" :key="cr.id" class="fintech-card p-4">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0 flex-1">
                 <router-link :to="{ name: 'credito-detalle', params: { id: encodeUrlSegment(cr.id) } }"
@@ -531,6 +531,9 @@ const tarjetaId = computed(() => Number(decodeUrlSegment(route.params.id)))
 onMounted(() => store.fetchTarjeta(tarjetaId.value))
 
 // ── Modales de compra ─────────────────────────────────────
+// Listas seguras: si la API no las envía, se tratan como vacías.
+const comprasTasaCero = computed(() => data.value?.compras_tasa_cero ?? [])
+const creditosTarjeta = computed(() => data.value?.creditos ?? [])
 const tabDetalle = ref('tasa_cero')
 const tabsDetalle = [
   { key: 'tasa_cero', icon: 'payments',     label: 'Tasa cero' },
