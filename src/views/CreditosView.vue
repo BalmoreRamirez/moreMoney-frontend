@@ -62,6 +62,22 @@
       </div>
     </div>
 
+    <!-- Pestañas por origen (SPEC-029) -->
+    <div class="mt-6 flex gap-1 border-b" style="border-color:var(--color-border)">
+      <button
+        v-for="tab in TABS"
+        :key="tab.key"
+        class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium transition-all"
+        :class="tabOrigen === tab.key ? 'border-b-2 border-success' : ''"
+        :style="tabOrigen === tab.key ? 'color:var(--color-success)' : 'color:var(--color-text-secondary)'"
+        @click="tabOrigen = tab.key"
+      >
+        <span class="material-symbols-outlined text-[16px]">{{ tab.icon }}</span>
+        {{ tab.label }}
+        <span class="rounded-full px-2 py-0.5 text-[10px]" style="background:var(--color-surface-mid)">{{ conteo(tab.key) }}</span>
+      </button>
+    </div>
+
     <!-- Filtros -->
     <div class="mt-5 flex flex-wrap gap-2">
       <button
@@ -86,9 +102,9 @@
     <AppDataTable
       v-else
       class="mt-6"
-      :data="store.creditos"
+      :data="creditosVisibles"
       :loading="store.loading"
-      empty-text="Sin créditos registrados"
+      :empty-text="tabOrigen === 'tarjeta' ? 'Sin créditos sobre tarjeta' : 'Sin créditos de banco'"
       empty-icon="credit_score"
     >
       <!-- Nombre -->
@@ -105,6 +121,19 @@
               </p>
             </div>
           </div>
+        </template>
+      </Column>
+
+      <!-- Fechas de pago -->
+      <Column field="fecha_proximo_pago" header="Próximo pago" sortable style="min-width:120px">
+        <template #body="{ data: c }">
+          <span class="font-mono text-sm" style="color:var(--color-text-secondary)">{{ formatFechaCorta(c.fecha_proximo_pago) }}</span>
+          <p v-if="c.tarjeta && c.fecha_proximo_pago" class="text-[10px]" style="color:var(--color-text-muted)">día de pago {{ c.tarjeta.dia_pago }}</p>
+        </template>
+      </Column>
+      <Column field="fecha_fin" header="Finaliza" sortable style="min-width:110px">
+        <template #body="{ data: c }">
+          <span class="font-mono text-sm" style="color:var(--color-text-secondary)">{{ formatFechaCorta(c.fecha_fin) }}</span>
         </template>
       </Column>
 
@@ -215,6 +244,7 @@ import { encodeUrlSegment } from '../utils/urlEncoding'
 import { useCreditosStore } from '../stores/creditos'
 import { useCuentasStore }  from '../stores/cuentas'
 import { formatCurrency }   from '../utils/currency'
+import { formatFechaCorta } from '../utils/fechasCredito'
 import AppDataTable         from '../components/AppDataTable.vue'
 import CreditoFormModal     from '../components/CreditoFormModal.vue'
 import ConfirmDeleteModal   from '../components/ConfirmDeleteModal.vue'
@@ -232,6 +262,15 @@ const FILTROS = [
 ]
 
 const filtro = ref('activo')
+
+const TABS = [
+  { key: 'banco',   label: 'Banco',   icon: 'account_balance' },
+  { key: 'tarjeta', label: 'Tarjeta', icon: 'credit_card' },
+]
+const tabOrigen = ref('banco')
+const esTarjeta = (c) => !!c.tarjeta_id
+const creditosVisibles = computed(() => store.creditos.filter(c => (tabOrigen.value === 'tarjeta') === esTarjeta(c)))
+const conteo = (key) => store.creditos.filter(c => (key === 'tarjeta') === esTarjeta(c)).length
 
 const kpi = computed(() => {
   const list     = store.creditos

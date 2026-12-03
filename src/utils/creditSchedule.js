@@ -13,7 +13,8 @@ export function calculateCreditSchedule({ capital, monthlyRate, installments, in
 
   const rows = []
   if (interestType === 'simple') {
-    const baseCapital = roundMoney(principal / count)
+    let baseCapital = roundMoney(principal / count)
+    if (baseCapital * (count - 1) > principal + 1e-9) baseCapital = Math.floor(principal * 100 / count + 1e-9) / 100
     const monthlyInterest = roundMoney(principal * rate)
     for (let i = 0; i < count; i++) {
       const periodCapital = i === count - 1
@@ -34,13 +35,15 @@ export function calculateCreditSchedule({ capital, monthlyRate, installments, in
     for (let i = 0; i < count; i++) {
       const last = i === count - 1
       const interest = roundMoney(balance * rate)
+      const gross = roundMoney(fixedInstallment - interest)
+      const maximum = roundMoney(balance - 0.01 * (count - 1 - i))
       const periodCapital = last
         ? roundMoney(balance)
-        : roundMoney(fixedInstallment - interest)
+        : Math.max(0.01, Math.min(gross, maximum))
       rows.push({
         capital: periodCapital,
         interest,
-        total: last ? roundMoney(periodCapital + interest) : fixedInstallment,
+        total: last || periodCapital !== gross ? roundMoney(periodCapital + interest) : fixedInstallment,
       })
       balance = roundMoney(balance - periodCapital)
     }

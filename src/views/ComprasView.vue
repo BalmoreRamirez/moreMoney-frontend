@@ -411,6 +411,16 @@
               </span>
             </template>
           </Column>
+          <Column field="fecha_proximo_pago" header="Próximo pago" sortable style="min-width:120px">
+            <template #body="{ data: c }">
+              <span class="font-mono text-sm" style="color:var(--color-text-secondary)">{{ formatFechaCorta(c.fecha_proximo_pago) }}</span>
+            </template>
+          </Column>
+          <Column field="fecha_fin" header="Finaliza" sortable style="min-width:110px">
+            <template #body="{ data: c }">
+              <span class="font-mono text-sm" style="color:var(--color-text-secondary)">{{ formatFechaCorta(c.fecha_fin) }}</span>
+            </template>
+          </Column>
           <Column field="saldo_pendiente" header="Pendiente" sortable style="min-width:110px">
             <template #body="{ data: c }">
               <span class="font-mono text-sm font-semibold" style="color:var(--color-danger)">{{ formatCurrency(c.saldo_pendiente) }}</span>
@@ -594,6 +604,7 @@ import { exportarComprasPDF } from '../composables/usePdfExport'
 const comprasStore  = useComprasStore()
 const tarjetasStore = useTarjetasStore()
 const toast         = useToast()
+import { formatFechaCorta } from '../utils/fechasCredito'
 const creditosStore = useCreditosStore()
 const router        = useRouter()
 

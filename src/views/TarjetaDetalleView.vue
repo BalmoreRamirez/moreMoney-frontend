@@ -438,6 +438,12 @@
                 <span class="font-mono" style="color:var(--color-text-secondary)">{{ formatCurrency(saldoPendienteCredito(cr)) }}</span>
                 <template v-if="cr.num_cuotas === 1"> · un solo pago</template>
               </p>
+              <p class="mt-1 text-[10px]" style="color:var(--color-text-muted)">
+                Próximo pago:
+                <span class="font-mono" style="color:var(--color-text-secondary)">{{ formatFechaCorta(fechaProximaCredito(cr)) }}</span>
+                · Finaliza:
+                <span class="font-mono" style="color:var(--color-text-secondary)">{{ formatFechaCorta(fechaFinCredito(cr)) }}</span>
+              </p>
             </div>
           </div>
         </div>
@@ -509,6 +515,7 @@
 </template>
 
 <script setup>
+import { formatFechaCorta } from '../utils/fechasCredito'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTarjetasStore } from '../stores/tarjetas'
@@ -702,6 +709,14 @@ const totalProximoPago = computed(() => pendientes.value?.proximoEs === 'enProce
 // ── Tasa cero helpers ─────────────────────────────────────
 function pctTasaCredito(t) { return parseFloat((parseFloat(t) * 100).toFixed(2)) }
 // Suma en centavos para evitar errores de punto flotante.
+function fechaProximaCredito(cr) {
+  const p = [...(cr.cuotas || [])].filter(q => q.estado === 'pendiente').sort((a, b) => a.numero_cuota - b.numero_cuota)[0]
+  return p ? p.fecha_estimada : null
+}
+function fechaFinCredito(cr) {
+  const u = [...(cr.cuotas || [])].sort((a, b) => b.numero_cuota - a.numero_cuota)[0]
+  return u ? u.fecha_estimada : null
+}
 function saldoPendienteCredito(cr) {
   const cents = (cr.cuotas ?? []).filter(q => q.estado === 'pendiente')
     .reduce((s, q) => s + Math.round(parseFloat(q.monto_total_cuota) * 100), 0)

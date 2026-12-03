@@ -106,6 +106,14 @@
               <span>Total intereses</span>
               <span class="font-mono" style="color:var(--color-alert)">{{ formatCurrency(resumen.totalInterest) }}</span>
             </div>
+            <div v-if="fechasPago" class="flex justify-between" style="color:var(--color-text-secondary)">
+              <span>Primer pago</span>
+              <span class="font-mono">{{ formatFechaCorta(fechasPago.primero) }}</span>
+            </div>
+            <div v-if="fechasPago" class="flex justify-between" style="color:var(--color-text-secondary)">
+              <span>Último pago</span>
+              <span class="font-mono">{{ formatFechaCorta(fechasPago.ultimo) }}</span>
+            </div>
             <div class="flex justify-between" style="color:var(--color-text-secondary)">
               <span>Total a pagar</span>
               <span class="font-mono font-semibold" style="color:var(--color-text-primary)">{{ formatCurrency(resumen.totalPayment) }}</span>
@@ -138,6 +146,7 @@ import { useCuentasStore } from '../stores/cuentas'
 import { useTarjetasStore } from '../stores/tarjetas'
 import { formatCurrency }  from '../utils/currency'
 import { calculateCreditSchedule } from '../utils/creditSchedule'
+import { fechasCuotasBanco, fechasCuotasTarjeta, formatFechaCorta } from '../utils/fechasCredito'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -206,6 +215,18 @@ const resumen = computed(() => {
     installments: parseInt(form.value.num_cuotas),
     interestType: form.value.tipo_interes,
   })
+})
+
+// Primer y último pago estimados (SPEC-029): tarjeta usa corte y pago; banco, mes a mes.
+const fechasPago = computed(() => {
+  const n = parseInt(form.value.num_cuotas)
+  if (!resumen.value || !form.value.fecha_inicio || !Number.isInteger(n) || n < 1) return null
+  const t = origen.value === 'tarjeta' ? tarjetaElegida.value : null
+  if (origen.value === 'tarjeta' && !t) return null
+  const fechas = t
+    ? fechasCuotasTarjeta(form.value.fecha_inicio, t.dia_corte, t.dia_pago, n)
+    : fechasCuotasBanco(form.value.fecha_inicio, n)
+  return { primero: fechas[0], ultimo: fechas[n - 1] }
 })
 
 function close() { emit('update:modelValue', false) }
