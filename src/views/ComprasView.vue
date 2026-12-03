@@ -52,7 +52,7 @@
             :style="activeTab === tab.key
               ? 'background:var(--color-success-bg);color:var(--color-success)'
               : 'background:var(--color-surface-high);color:var(--color-text-muted)'"
-          >{{ tab.key === 'normales' ? comprasStore.normales.length : comprasStore.tasaCero.length }}</span>
+          >{{ conteoTab(tab.key) }}</span>
         </button>
       </div>
 
@@ -64,6 +64,14 @@
         >
           <span class="material-symbols-outlined text-[18px]">add</span>
           <span class="hidden sm:inline">Nueva compra</span>
+        </button>
+        <button
+          v-else-if="activeTab === 'creditos'"
+          class="btn-brand"
+          @click="showCreditoModal = true"
+        >
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          <span class="hidden sm:inline">Nuevo crédito</span>
         </button>
         <button
           v-else
@@ -357,6 +365,69 @@
           </div>
         </div>
       </div>
+
+      <!-- ── TAB: Créditos con fondos de tarjeta ── -->
+      <div v-if="activeTab === 'creditos'" class="mt-4">
+        <AppDataTable
+          :data="creditosTarjeta"
+          :loading="creditosStore.loading"
+          empty-text="Sin créditos sobre tarjeta"
+          empty-icon="credit_score"
+        >
+          <Column field="fecha_inicio" header="Fecha" sortable style="min-width:110px">
+            <template #body="{ data: c }">
+              <span class="text-sm" style="color:var(--color-text-secondary)">{{ formatDate(c.fecha_inicio) }}</span>
+            </template>
+          </Column>
+          <Column field="nombre" header="Crédito" sortable style="min-width:200px">
+            <template #body="{ data: c }">
+              <div class="cursor-pointer" @click="irACredito(c.id)">
+                <p class="font-semibold truncate" style="color:var(--color-text-primary)">{{ c.nombre }}</p>
+                <p class="text-[11px]" style="color:var(--color-text-muted)">
+                  {{ c.tipo_interes === 'simple' ? 'Interés simple' : 'Interés compuesto' }} · {{ pctTasa(c.tasa_mensual) }}%/mes
+                </p>
+              </div>
+            </template>
+          </Column>
+          <Column header="Tarjeta" style="min-width:160px">
+            <template #body="{ data: c }">
+              <span class="text-sm" style="color:var(--color-text-secondary)">{{ c.tarjeta?.nombre }}</span>
+            </template>
+          </Column>
+          <Column header="Cuenta destino" style="min-width:150px">
+            <template #body="{ data: c }">
+              <span class="text-sm" style="color:var(--color-text-secondary)">{{ c.cuenta?.nombre }}</span>
+            </template>
+          </Column>
+          <Column field="capital" header="Capital" sortable style="min-width:110px">
+            <template #body="{ data: c }">
+              <span class="font-mono text-sm font-semibold" style="color:var(--color-text-primary)">{{ formatCurrency(c.capital) }}</span>
+            </template>
+          </Column>
+          <Column header="Cuotas" style="min-width:90px">
+            <template #body="{ data: c }">
+              <span class="font-mono text-sm" style="color:var(--color-text-secondary)">
+                {{ c.cuotas_pagadas }}/{{ c.num_cuotas }}<template v-if="c.num_cuotas === 1"> · un pago</template>
+              </span>
+            </template>
+          </Column>
+          <Column field="saldo_pendiente" header="Pendiente" sortable style="min-width:110px">
+            <template #body="{ data: c }">
+              <span class="font-mono text-sm font-semibold" style="color:var(--color-danger)">{{ formatCurrency(c.saldo_pendiente) }}</span>
+            </template>
+          </Column>
+          <Column field="estado" header="Estado" sortable style="min-width:90px">
+            <template #body="{ data: c }">
+              <span class="text-[11px] rounded-full px-2 py-0.5"
+                :style="c.estado === 'activo'
+                  ? 'background:var(--color-success-bg);color:var(--color-success)'
+                  : 'background:var(--color-surface-high);color:var(--color-text-muted)'">
+                {{ c.estado === 'activo' ? 'Activo' : 'Pagado' }}
+              </span>
+            </template>
+          </Column>
+        </AppDataTable>
+      </div>
     </template>
 
     <!-- Modal detalle del día -->
@@ -479,6 +550,12 @@
       :editData="editTasaCeroTarget"
       @saved="onSaveTasaCero"
     />
+    <CreditoFormModal
+      v-model="showCreditoModal"
+      origen-fijo="tarjeta"
+      :tarjeta-id-inicial="filtroTarjeta"
+      @saved="onSaveCredito"
+    />
     <ConfirmDeleteModal
       v-if="deleteNormalTarget"
       :nombre="deleteNormalTarget.nombre"
@@ -507,12 +584,18 @@ import AppDataTable            from '../components/AppDataTable.vue'
 import CompraNormalFormModal   from '../components/CompraNormalFormModal.vue'
 import CompraTasaCeroFormModal from '../components/CompraTasaCeroFormModal.vue'
 import ConfirmDeleteModal      from '../components/ConfirmDeleteModal.vue'
+import CreditoFormModal        from '../components/CreditoFormModal.vue'
+import { useCreditosStore }    from '../stores/creditos'
+import { useRouter }           from 'vue-router'
+import { encodeUrlSegment }    from '../utils/urlEncoding'
 import { useToast } from '../composables/useToast'
 import { exportarComprasPDF } from '../composables/usePdfExport'
 
 const comprasStore  = useComprasStore()
 const tarjetasStore = useTarjetasStore()
 const toast         = useToast()
+const creditosStore = useCreditosStore()
+const router        = useRouter()
 
 const activeTab     = ref('normales')
 const filtroTarjeta = ref('')
@@ -522,6 +605,7 @@ const calView       = ref('cal')
 const tabs = [
   { key: 'normales',  icon: 'receipt_long', label: 'Compras normales' },
   { key: 'tasa_cero', icon: 'payments',     label: 'Tasa cero' },
+  { key: 'creditos',  icon: 'credit_score', label: 'Créditos' },
 ]
 
 const estadoOpts = [
@@ -649,7 +733,29 @@ onMounted(async () => {
   recargarTodo()
 })
 
+// Créditos con fondos de tarjeta (SPEC-024): solo los que tienen tarjeta, filtrados por la tarjeta elegida.
+const creditosTarjeta = computed(() => creditosStore.creditos.filter(c =>
+  c.tarjeta_id && (!filtroTarjeta.value || c.tarjeta_id === Number(filtroTarjeta.value))))
+const showCreditoModal = ref(false)
+
+function conteoTab(key) {
+  if (key === 'normales') return comprasStore.normales.length
+  if (key === 'creditos') return creditosTarjeta.value.length
+  return comprasStore.tasaCero.length
+}
+function pctTasa(t)    { return parseFloat((parseFloat(t) * 100).toFixed(2)) }
+function irACredito(id) { router.push({ name: 'credito-detalle', params: { id: encodeUrlSegment(id) } }) }
+
+async function onSaveCredito(payload) {
+  try {
+    await creditosStore.createCredito(payload)
+    tarjetasStore.fetchTarjetas()
+    toast.success('Crédito registrado')
+  } catch (e) { toast.fromError(e, 'No se pudo registrar el crédito') }
+}
+
 function recargarTodo() {
+  creditosStore.fetchCreditos()
   const baseParams = filtroTarjeta.value ? { tarjeta_id: filtroTarjeta.value } : {}
   comprasStore.fetchNormales(baseParams)
   const tcParams = { ...baseParams }

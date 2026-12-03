@@ -11,7 +11,7 @@
         style="background:var(--color-surface);border:1px solid var(--color-border)"
       >
         <h2 class="text-base font-semibold" style="color:var(--color-text-primary)">Nuevo crédito recibido</h2>
-        <p class="mt-1 text-xs" style="color:var(--color-text-secondary)">Préstamo que tú recibiste para cubrir un gasto.</p>
+        <p class="mt-1 text-xs" style="color:var(--color-text-secondary)">{{ origenFijo === 'tarjeta' ? 'Crédito tomado con fondos de una tarjeta.' : 'Préstamo que tú recibiste para cubrir un gasto.' }}</p>
 
         <form novalidate class="mt-5 flex flex-col gap-4" @submit.prevent="submit">
           <div>
@@ -51,7 +51,7 @@
           </div>
 
           <!-- Origen del crédito -->
-          <div>
+          <div v-if="!origenFijo">
             <p class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide" style="color:var(--color-text-muted)">Origen del crédito</p>
             <div class="grid grid-cols-2 gap-2">
               <button
@@ -139,7 +139,12 @@ import { useTarjetasStore } from '../stores/tarjetas'
 import { formatCurrency }  from '../utils/currency'
 import { calculateCreditSchedule } from '../utils/creditSchedule'
 
-const props = defineProps({ modelValue: { type: Boolean, default: false } })
+const props = defineProps({
+  modelValue: { type: Boolean, default: false },
+  // Si es 'tarjeta', el formulario solo crea créditos sobre tarjeta (sin selector de origen).
+  origenFijo: { type: String, default: '' },
+  tarjetaIdInicial: { type: [Number, String], default: '' },
+})
 const emit  = defineEmits(['update:modelValue', 'saved'])
 
 const cuentasStore = useCuentasStore()
@@ -176,8 +181,10 @@ watch(() => props.modelValue, (open) => {
   saving.value   = false
   errorMsg.value = ''
   form.value     = { nombre: '', capital: '', tipo_interes: 'simple', tasa_display: '', num_cuotas: '', fecha_inicio: today, cuenta_id: '', tarjeta_id: '', proposito_tipo: '' }
-  origen.value   = 'banco'
+  origen.value   = props.origenFijo || 'banco'
+  form.value.tarjeta_id = props.origenFijo === 'tarjeta' && props.tarjetaIdInicial ? Number(props.tarjetaIdInicial) : ''
   tarjetasStore.fetchTodas()
+  cuentasStore.fetchCuentas()
 })
 
 const resumen = computed(() => {

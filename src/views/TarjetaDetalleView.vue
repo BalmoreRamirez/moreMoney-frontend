@@ -320,19 +320,28 @@
         </div>
       </div>
 
-      <!-- ── Tasa cero ──────────────────────────────────────────── -->
-      <div class="mt-6">
-        <div class="mb-3 flex items-center gap-2">
-          <span class="material-symbols-outlined text-[16px]" style="color:var(--color-text-muted)">payments</span>
-          <h2 class="text-xs font-semibold uppercase tracking-widest" style="color:var(--color-text-muted)">
-            Tasa cero
-            <span class="ml-1 rounded-full px-1.5 py-0.5 text-[10px]"
-              style="background:var(--color-success-bg);color:var(--color-success)">
-              {{ data.compras_tasa_cero.length }}
-            </span>
-          </h2>
-        </div>
+      <!-- ── Pestañas: Tasa cero / Créditos ─────────────────────── -->
+      <div class="mt-6 flex gap-1 border-b" style="border-color:var(--color-border)">
+        <button
+          v-for="tab in tabsDetalle"
+          :key="tab.key"
+          class="flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium transition-colors sm:gap-2 sm:px-4"
+          :class="tabDetalle === tab.key ? 'border-b-2 border-success' : ''"
+          :style="tabDetalle === tab.key ? 'color:var(--color-success)' : 'color:var(--color-text-secondary)'"
+          @click="tabDetalle = tab.key"
+        >
+          <span class="material-symbols-outlined text-[16px]">{{ tab.icon }}</span>
+          <span>{{ tab.label }}</span>
+          <span class="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+            :style="tabDetalle === tab.key
+              ? 'background:var(--color-success-bg);color:var(--color-success)'
+              : 'background:var(--color-surface-high);color:var(--color-text-muted)'"
+          >{{ tab.key === 'tasa_cero' ? data.compras_tasa_cero.length : data.creditos.length }}</span>
+        </button>
+      </div>
 
+      <!-- ── Tasa cero ──────────────────────────────────────────── -->
+      <div v-if="tabDetalle === 'tasa_cero'" class="mt-4">
         <div v-if="!data.compras_tasa_cero.length" class="fintech-card flex items-center justify-center gap-2 py-8 text-sm" style="color:var(--color-text-muted)">
           <span class="material-symbols-outlined text-[18px]">info</span>
           Sin compras a tasa cero registradas
@@ -380,6 +389,54 @@
                 Cuota mensual:
                 <span class="font-mono" style="color:var(--color-text-secondary)">{{ formatCurrency(cuotaMonto(c)) }}</span>
                 <template v-if="ultimaCuotaAjustada(c) !== null"> · última: <span class="font-mono" style="color:var(--color-text-secondary)">{{ formatCurrency(ultimaCuotaAjustada(c)) }}</span></template>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Créditos sobre la tarjeta ──────────────────────────── -->
+      <div v-if="tabDetalle === 'creditos'" class="mt-4">
+        <div v-if="!data.creditos.length" class="fintech-card flex items-center justify-center gap-2 py-8 text-sm" style="color:var(--color-text-muted)">
+          <span class="material-symbols-outlined text-[18px]">info</span>
+          Sin créditos sobre esta tarjeta
+        </div>
+
+        <div v-else class="space-y-3">
+          <div v-for="cr in data.creditos" :key="cr.id" class="fintech-card p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <router-link :to="{ name: 'credito-detalle', params: { id: encodeUrlSegment(cr.id) } }"
+                  class="font-semibold truncate block hover:underline" style="color:var(--color-text-primary)">{{ cr.nombre }}</router-link>
+                <p class="mt-0.5 text-xs" style="color:var(--color-text-muted)">
+                  {{ formatDate(cr.fecha_inicio) }}<template v-if="cr.cuenta"> · entró a {{ cr.cuenta.nombre }}</template>
+                </p>
+                <p class="mt-0.5 text-[11px]" style="color:var(--color-text-muted)">
+                  {{ cr.tipo_interes === 'simple' ? 'Interés simple' : 'Interés compuesto' }} · {{ pctTasaCredito(cr.tasa_mensual) }}%/mes
+                </p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="font-mono text-base font-bold" style="color:var(--color-text-primary)">{{ formatCurrency(cr.capital) }}</p>
+                <span class="text-[11px] rounded-full px-2 py-0.5"
+                  :style="cr.estado === 'activo'
+                    ? 'background:var(--color-success-bg);color:var(--color-success)'
+                    : 'background:var(--color-surface-high);color:var(--color-text-muted)'">
+                  {{ cr.estado === 'activo' ? 'activo' : 'pagado' }}
+                </span>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="mb-1.5 flex items-center justify-between text-xs">
+                <span style="color:var(--color-text-muted)">Cuotas pagadas</span>
+                <span class="font-mono font-semibold" style="color:var(--color-text-secondary)">{{ cuotasPagadas(cr) }}/{{ cr.num_cuotas }}</span>
+              </div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" :style="{ width: (cr.num_cuotas ? Math.round(cuotasPagadas(cr) / cr.num_cuotas * 100) : 0) + '%' }" />
+              </div>
+              <p class="mt-1.5 text-[10px]" style="color:var(--color-text-muted)">
+                Pendiente:
+                <span class="font-mono" style="color:var(--color-text-secondary)">{{ formatCurrency(saldoPendienteCredito(cr)) }}</span>
+                <template v-if="cr.num_cuotas === 1"> · un solo pago</template>
               </p>
             </div>
           </div>
@@ -457,7 +514,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useTarjetasStore } from '../stores/tarjetas'
 import { useComprasStore }  from '../stores/compras'
 import { formatCurrency } from '../utils/currency'
-import { decodeUrlSegment } from '../utils/urlEncoding'
+import { decodeUrlSegment, encodeUrlSegment } from '../utils/urlEncoding'
 import { calcularCortesTarjeta, clasificarPendientesTarjeta, estimarPagoDeCompra } from '../utils/tarjetaRecomendacion'
 import CompraNormalFormModal   from '../components/CompraNormalFormModal.vue'
 import CompraTasaCeroFormModal from '../components/CompraTasaCeroFormModal.vue'
@@ -474,6 +531,11 @@ const tarjetaId = computed(() => Number(decodeUrlSegment(route.params.id)))
 onMounted(() => store.fetchTarjeta(tarjetaId.value))
 
 // ── Modales de compra ─────────────────────────────────────
+const tabDetalle = ref('tasa_cero')
+const tabsDetalle = [
+  { key: 'tasa_cero', icon: 'payments',     label: 'Tasa cero' },
+  { key: 'creditos',  icon: 'credit_score', label: 'Créditos' },
+]
 const showNormal   = ref(false)
 const showTasaCero = ref(false)
 
@@ -635,6 +697,13 @@ const totalProximoPago = computed(() => pendientes.value?.proximoEs === 'enProce
   : +(totalCorteAPagar.value + totalCuotasCorte.value).toFixed(2))
 
 // ── Tasa cero helpers ─────────────────────────────────────
+function pctTasaCredito(t) { return parseFloat((parseFloat(t) * 100).toFixed(2)) }
+// Suma en centavos para evitar errores de punto flotante.
+function saldoPendienteCredito(cr) {
+  const cents = (cr.cuotas ?? []).filter(q => q.estado === 'pendiente')
+    .reduce((s, q) => s + Math.round(parseFloat(q.monto_total_cuota) * 100), 0)
+  return cents / 100
+}
 function cuotasPagadas(c) { return c.cuotas?.filter(q => q.estado === 'pagada').length ?? 0 }
 function cuotasPct(c) {
   if (!c.total_cuotas) return 0
