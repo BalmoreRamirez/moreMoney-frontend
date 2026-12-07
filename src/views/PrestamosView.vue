@@ -4,7 +4,6 @@
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Préstamos</h1>
-        <p class="mt-1 text-sm" style="color:var(--color-text-muted)">Créditos otorgados a terceros con interés simple.</p>
       </div>
       <div class="flex items-center gap-2">
         <button
@@ -33,7 +32,6 @@
           <span class="text-[10px] font-semibold uppercase tracking-widest" style="color:var(--color-text-muted)">Capital prestado</span>
         </div>
         <p class="font-mono text-xl font-bold" style="color:var(--color-text-primary)">{{ formatCurrency(kpi.capital) }}</p>
-        <p class="mt-0.5 text-[11px]" style="color:var(--color-text-muted)">{{ store.prestamos.length }} préstamo{{ store.prestamos.length !== 1 ? 's' : '' }}</p>
       </div>
 
       <div class="fintech-card px-5 py-4">
@@ -66,7 +64,6 @@
         <p class="font-mono text-xl font-bold" :style="{ color: kpi.restante > 0 ? 'var(--color-alert)' : 'var(--color-success)' }">
           {{ formatCurrency(kpi.restante) }}
         </p>
-        <p class="mt-0.5 text-[11px]" style="color:var(--color-text-muted)">{{ kpi.activos }} activo{{ kpi.activos !== 1 ? 's' : '' }}</p>
       </div>
     </div>
 

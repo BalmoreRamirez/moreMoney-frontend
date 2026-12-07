@@ -2,7 +2,7 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="modelValue" class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 py-8" @mousedown.self="close">
-        <div class="absolute inset-0" style="background:rgba(15,23,42,0.45);backdrop-filter:blur(6px)" />
+        <div class="absolute inset-0" style="background:var(--color-overlay);backdrop-filter:blur(6px)" />
 
         <div class="modal-box relative w-full max-w-lg rounded-2xl shadow-card flex flex-col" style="max-height:calc(100vh - 4rem)">
           <!-- Header -->

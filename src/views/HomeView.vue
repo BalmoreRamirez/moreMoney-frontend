@@ -5,7 +5,6 @@
     <div class="flex items-start justify-between">
       <div>
         <h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Dashboard</h1>
-        <p class="mt-0.5 text-sm" style="color:var(--color-text-secondary)">Resumen financiero global</p>
       </div>
       <span class="text-xs border rounded-lg px-3 py-1.5"
         style="background:var(--color-surface-mid);border-color:var(--color-border);color:var(--color-text-muted)">
@@ -42,13 +41,13 @@
         <!-- KPIs créditos -->
         <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
 
-          <div class="fintech-card p-4">
+          <div class="fintech-card dashboard-kpi p-4">
             <p class="text-[10px] font-semibold uppercase tracking-wider mb-2" style="color:var(--color-text-muted)">Capital en calle</p>
             <p class="font-mono text-xl font-bold" style="color:var(--color-brand)">{{ formatCurrency(capitalInvertido) }}</p>
             <p class="mt-0.5 text-[11px]" style="color:var(--color-text-muted)">{{ prestamosActivos.length }} activo{{ prestamosActivos.length !== 1 ? 's' : '' }}</p>
           </div>
 
-          <div class="fintech-card p-4">
+          <div class="fintech-card dashboard-kpi p-4">
             <p class="text-[10px] font-semibold uppercase tracking-wider mb-2" style="color:var(--color-text-muted)">Capital recuperado</p>
             <p class="font-mono text-xl font-bold" style="color:var(--color-success)">{{ formatCurrency(capitalRecuperado) }}</p>
             <div class="mt-2 progress-bar-track">
@@ -57,16 +56,14 @@
             <p class="mt-1 text-[11px]" style="color:var(--color-text-muted)">{{ pctRecuperado }}% del capital</p>
           </div>
 
-          <div class="fintech-card p-4">
+          <div class="fintech-card dashboard-kpi p-4">
             <p class="text-[10px] font-semibold uppercase tracking-wider mb-2" style="color:var(--color-text-muted)">Ganancia esperada</p>
             <p class="font-mono text-xl font-bold" style="color:var(--color-alert)">{{ formatCurrency(gananciasEsperadas) }}</p>
-            <p class="mt-0.5 text-[11px]" style="color:var(--color-text-muted)">interés acumulado</p>
           </div>
 
-          <div class="fintech-card p-4">
+          <div class="fintech-card dashboard-kpi p-4">
             <p class="text-[10px] font-semibold uppercase tracking-wider mb-2" style="color:var(--color-text-muted)">Total egresos mes</p>
             <p class="font-mono text-xl font-bold" style="color:var(--color-danger)">{{ formatCurrency(totalEgresos) }}</p>
-            <p class="mt-0.5 text-[11px]" style="color:var(--color-text-muted)">salidas en {{ MONTHS[mesActual - 1] }}</p>
           </div>
         </div>
 
@@ -161,6 +158,7 @@
                 />
                 <!-- Dot endpoint -->
                 <circle
+                  v-if="pctGastado(t) > 0"
                   :cx="50 + 40 * Math.sin(2 * Math.PI * pctGastado(t) / 100)"
                   :cy="50 - 40 * Math.cos(2 * Math.PI * pctGastado(t) / 100)"
                   r="4.5"
@@ -315,7 +313,7 @@ function pctBgColor(t) {
 }
 .card-link:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+  box-shadow: var(--shadow-soft);
 }
 
 /* Donut ring */

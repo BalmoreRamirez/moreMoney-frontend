@@ -1,5 +1,5 @@
 <template>
-  <div class="app-data-table fintech-card overflow-hidden my-3">
+  <div ref="tableRoot" class="app-data-table fintech-card overflow-hidden my-3">
     <DataTable
       :value="data"
       :loading="loading"
@@ -42,9 +42,10 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, onUpdated } from 'vue'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
+import { applyResponsiveTableLabels } from '../utils/responsiveTable'
 
 defineProps({
   data:      { type: Array,   default: () => [] },
@@ -56,11 +57,17 @@ defineProps({
 defineOptions({ inheritAttrs: false })
 
 const first = ref(0)
+const tableRoot = ref(null)
+
+function applyMobileLabels() { applyResponsiveTableLabels(tableRoot.value) }
+
+onMounted(applyMobileLabels)
+onUpdated(applyMobileLabels)
 
 const PT = {
   root:             { style: 'background:transparent;border:none;font-family:inherit' },
   tableContainer:   { style: 'overflow-x:auto' },
-  table:            { style: 'width:100%;border-collapse:collapse' },
+  table:            { class: 'responsive-financial-table', style: 'width:100%;border-collapse:collapse' },
   thead:            { style: 'border-bottom:1px solid var(--color-border)' },
   headerRow:        { style: 'background:var(--color-surface-mid)' },
   columnHeader:     { style: 'padding:13px 16px;border:none;color:var(--color-text-muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;white-space:nowrap;background:transparent' },
@@ -78,7 +85,7 @@ const PT = {
 <style scoped>
 .app-data-table {
   background: var(--color-surface);
-  box-shadow: 0 2px 5px rgba(3,36,107,0.035), 0 12px 28px rgba(3,36,107,0.045);
+  box-shadow: var(--shadow-soft);
 }
 /* Striped rows */
 :deep(.p-datatable-striped .p-datatable-row:nth-child(even) > td) {
@@ -121,7 +128,7 @@ const PT = {
 }
 :deep(.p-paginator-page-selected) {
   background: var(--color-brand-light);
-  color: var(--color-brand);
+  color: var(--color-brand-strong);
 }
 @media (max-width: 640px) {
   :deep(.p-paginator) {

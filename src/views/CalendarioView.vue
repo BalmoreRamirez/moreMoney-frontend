@@ -4,7 +4,6 @@
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Calendario</h1>
-        <p class="mt-1 text-sm" style="color:var(--color-text-secondary)">Cortes y fechas de pago de tus tarjetas.</p>
       </div>
     </div>
 
@@ -267,17 +266,17 @@ function onConfirmed() {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-secondary);
-  box-shadow: 0 1px 2px rgba(3,36,107,0.04);
-  transition: background 0.16s, border-color 0.16s, box-shadow 0.16s, transform 0.16s;
+  border-radius: 999px;
+  box-shadow: none;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 .nav-btn:hover {
-  transform: translateY(-1px);
-  border-color: var(--color-brand);
+  border-color: var(--color-brand-border);
   background: var(--color-brand-light);
-  box-shadow: 0 4px 12px rgba(3,36,107,0.08);
+  color: var(--color-brand-strong);
 }
 .nav-btn:focus-visible {
-  outline: 3px solid rgba(248,189,38,0.65);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 .legend-text {

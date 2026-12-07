@@ -21,7 +21,7 @@
         <!-- Logo -->
         <div class="logo-wrap">
           <div class="logo-icon">
-            <span class="material-symbols-outlined" style="font-size:28px;color:var(--color-accent)">account_balance</span>
+            <span class="material-symbols-outlined" style="font-size:28px;color:var(--color-brand-strong)">account_balance</span>
           </div>
           <span class="logo-text">moreMoney</span>
         </div>
@@ -29,13 +29,6 @@
         <h2 class="brand-headline">Tu dinero,<br>bajo control.</h2>
         <p class="brand-sub">Gestiona tarjetas, préstamos, inversiones<br>y cuentas desde un solo lugar.</p>
 
-        <!-- Features -->
-        <div class="features">
-          <div v-for="f in features" :key="f.text" class="feature-item">
-            <span class="material-symbols-outlined feature-icon">{{ f.icon }}</span>
-            <span class="feature-text">{{ f.text }}</span>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -151,13 +144,6 @@ const loading       = ref(false)
 const showPassword  = ref(false)
 const focusedField  = ref(null)
 
-const features = [
-  { icon: 'credit_card',   text: 'Control de tarjetas y cortes' },
-  { icon: 'handshake',     text: 'Gestión de préstamos e intereses' },
-  { icon: 'trending_up',   text: 'Inversiones y seguimiento de ganancias' },
-  { icon: 'account_balance_wallet', text: 'Cuentas y flujo de efectivo' },
-]
-
 async function handleLogin() {
   errorMsg.value = ''
   if (!(await v$.value.$validate())) return
@@ -179,7 +165,7 @@ async function handleLogin() {
   display: flex;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--color-brand);
+  background: var(--color-primary);
 }
 
 /* ── Panel izquierdo ─────────────────────────────────── */
@@ -188,7 +174,7 @@ async function handleLogin() {
   display: none;
   flex: 1;
   overflow: hidden;
-  background: linear-gradient(145deg, var(--color-brand) 0%, var(--color-brand-hover) 55%, var(--sidebar-bg) 100%);
+  background: var(--color-brand-light);
 }
 @media (min-width: 900px) { .left-panel { display: flex; align-items: center; justify-content: center; } }
 
@@ -200,24 +186,24 @@ async function handleLogin() {
 .deco-circle--1 {
   width: 420px; height: 420px;
   top: -100px; right: -80px;
-  background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+  background: color-mix(in srgb, var(--color-brand) 12%, transparent);
 }
 .deco-circle--2 {
   width: 280px; height: 280px;
   bottom: -60px; left: -60px;
-  background: rgba(255,255,255,0.04);
+  background: color-mix(in srgb, var(--color-brand) 8%, transparent);
 }
 .deco-circle--3 {
   width: 180px; height: 180px;
   top: 42%; left: 55%;
-  background: color-mix(in srgb, var(--color-accent) 4%, transparent);
+  background: color-mix(in srgb, var(--color-brand) 6%, transparent);
 }
 
 .float-icon {
   font-family: 'Material Symbols Outlined';
   position: absolute;
   pointer-events: none;
-  color: white;
+  color: var(--color-brand-strong);
 }
 
 /* ── Contenido branding ─────────────────────────────── */
@@ -246,7 +232,7 @@ async function handleLogin() {
 .logo-text {
   font-size: 20px;
   font-weight: 800;
-  color: #FFFFFF;
+  color: var(--color-text-primary);
   letter-spacing: -0.02em;
 }
 
@@ -254,35 +240,15 @@ async function handleLogin() {
   font-size: 40px;
   font-weight: 800;
   line-height: 1.15;
-  color: #FFFFFF;
+  color: var(--color-text-primary);
   letter-spacing: -0.03em;
   margin-bottom: 16px;
 }
 .brand-sub {
   font-size: 14px;
   line-height: 1.65;
-  color: rgba(255,255,255,0.45);
+  color: var(--color-text-secondary);
   margin-bottom: 40px;
-}
-
-.features {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.feature-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.feature-icon {
-  font-size: 18px;
-  color: var(--color-accent);
-  flex-shrink: 0;
-}
-.feature-text {
-  font-size: 13px;
-  color: rgba(255,255,255,0.60);
 }
 
 /* ── Panel derecho ──────────────────────────────────── */
@@ -322,11 +288,11 @@ async function handleLogin() {
   justify-content: center;
   border-radius: 12px;
   background: var(--color-brand-light);
-  color: var(--color-brand);
+  color: var(--color-brand-strong);
 }
 .mobile-brand-icon .material-symbols-outlined { font-size: 22px; }
 .mobile-brand-name {
-  color: var(--color-brand);
+  color: var(--color-brand-strong);
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.035em;
@@ -338,7 +304,7 @@ async function handleLogin() {
 .form-title {
   font-size: clamp(25px, 5vw, 29px);
   font-weight: 800;
-  color: var(--color-brand);
+  color: var(--color-brand-strong);
   letter-spacing: -0.03em;
   margin-bottom: 6px;
 }
@@ -373,18 +339,18 @@ async function handleLogin() {
   align-items: center;
   gap: 0;
   min-height: 52px;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 .input-wrap.focused,
 .input-wrap:focus-within {
-  border-color: var(--color-brand);
+  border-color: var(--color-brand-strong);
   box-shadow: 0 0 0 3px var(--color-brand-focus), 0 2px 8px color-mix(in srgb, var(--color-brand) 8%, transparent);
 }
 .input-wrap.invalid:not(.focused) { border-color: var(--color-danger); }
-.input-wrap:focus-within .input-icon { color: var(--color-brand); }
+.input-wrap:focus-within .input-icon { color: var(--color-brand-strong); }
 .input-wrap.invalid .input-icon { color: var(--color-danger); }
 
 .input-icon {
@@ -467,7 +433,7 @@ async function handleLogin() {
   border-radius: 10px;
   transition: color 0.18s ease, background-color 0.18s ease;
 }
-.toggle-pw:hover { color: var(--color-brand); background: var(--color-brand-light); }
+.toggle-pw:hover { color: var(--color-brand-strong); background: var(--color-brand-light); }
 .toggle-pw:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: -5px;
@@ -495,25 +461,25 @@ async function handleLogin() {
   width: 100%;
   min-height: 50px;
   padding: 13px 16px;
-  border-radius: 13px;
+  border-radius: 999px;
   border: none;
-  background: var(--color-brand);
+  background: var(--color-button-primary);
   color: #FFFFFF;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--color-brand) 20%, transparent);
+  box-shadow: 0 5px 14px rgba(48,43,83,0.12);
   transition: background 0.15s, opacity 0.15s, transform 0.15s, box-shadow 0.15s;
   margin-top: 4px;
 }
 .submit-btn:hover:not(:disabled) {
-  background: var(--color-brand-hover);
-  box-shadow: 0 10px 22px color-mix(in srgb, var(--color-brand) 26%, transparent);
+  background: var(--color-button-hover);
+  box-shadow: 0 7px 18px rgba(48,43,83,0.16);
   transform: translateY(-1px);
 }
-:global([data-theme="dark"] .submit-btn) { background: #315FC4; }
-:global([data-theme="dark"] .submit-btn:hover:not(:disabled)) { background: #284FA8; }
+
+
 .submit-btn:active:not(:disabled) { transform: translateY(0); }
 .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
@@ -525,7 +491,7 @@ async function handleLogin() {
   color: var(--color-text-secondary);
 }
 .register-link-a {
-  color: var(--color-brand);
+  color: var(--color-brand-strong);
   font-weight: 600;
   text-decoration: none;
   margin-left: 4px;

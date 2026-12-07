@@ -98,7 +98,7 @@
           </div>
 
           <div v-else class="fintech-card overflow-x-auto">
-            <table class="min-w-[460px] w-full text-sm">
+            <table v-responsive-table class="responsive-financial-table min-w-[460px] w-full text-sm">
               <thead>
                 <tr style="border-bottom:1px solid var(--color-border)">
                   <th class="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider" style="color:var(--color-text-muted)">Fecha</th>
@@ -147,7 +147,7 @@
     <Teleport to="body">
       <Transition name="modal">
         <div v-if="abonoEditando" class="fixed inset-0 z-50 flex items-center justify-center p-4" @mousedown.self="abonoEditando = null">
-          <div class="absolute inset-0" style="background:rgba(15,23,42,0.45);backdrop-filter:blur(6px)" />
+          <div class="absolute inset-0" style="background:var(--color-overlay);backdrop-filter:blur(6px)" />
           <div class="relative w-full max-w-sm rounded-2xl p-6 shadow-card" style="background:var(--color-surface);border:1px solid var(--color-border)">
             <h3 class="mb-4 font-semibold" style="color:var(--color-text-primary)">Editar abono</h3>
 
@@ -187,7 +187,7 @@
     <Teleport to="body">
       <Transition name="modal">
         <div v-if="abonoAEliminar" class="fixed inset-0 z-50 flex items-center justify-center p-4" @mousedown.self="abonoAEliminar = null">
-          <div class="absolute inset-0" style="background:rgba(15,23,42,0.45);backdrop-filter:blur(6px)" />
+          <div class="absolute inset-0" style="background:var(--color-overlay);backdrop-filter:blur(6px)" />
           <div class="relative w-full max-w-sm rounded-2xl p-6 shadow-card" style="background:var(--color-surface);border:1px solid var(--color-border)">
             <div class="flex items-start gap-4">
               <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style="background:var(--color-danger-bg)">
@@ -212,7 +212,7 @@
               <button class="btn-ghost flex-1" :disabled="eliminando" @click="abonoAEliminar = null">Cancelar</button>
               <button
                 class="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-                style="background:var(--color-danger)"
+                style="background:var(--color-danger);color:var(--color-on-danger)"
                 :disabled="eliminando"
                 @click="confirmarEliminar"
               >

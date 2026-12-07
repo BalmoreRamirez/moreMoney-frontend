@@ -5,13 +5,14 @@
       <div
         v-if="menuOpen"
         class="fixed inset-0 z-20 lg:hidden"
-        style="background:rgba(3,36,107,0.45);backdrop-filter:blur(4px)"
+        style="background:rgba(48,43,83,0.28);backdrop-filter:blur(4px)"
         @click="menuOpen = false"
       />
     </Transition>
 
     <!-- Sidebar -->
     <aside
+      id="app-sidebar"
       class="app-sidebar fixed inset-y-0 left-0 z-30 flex flex-col transition-all duration-300 lg:translate-x-0"
       :class="[
         menuOpen ? 'translate-x-0' : '-translate-x-full',
@@ -47,6 +48,15 @@
           <p class="text-[15px] font-bold tracking-tight" style="color:var(--sidebar-text)">moreMoney</p>
           <p class="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.16em]" style="color:var(--sidebar-text-muted)">Finanzas personales</p>
         </div>
+        <button
+          v-if="menuOpen"
+          class="inline-flex sidebar-mobile-close lg:hidden"
+          type="button"
+          aria-label="Cerrar menú de navegación"
+          @click="menuOpen = false"
+        >
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
         <button
           class="sidebar-collapse-btn hidden lg:flex flex-shrink-0"
           :class="sidebarCollapsed ? 'lg:hidden' : ''"
@@ -125,8 +135,11 @@
       >
         <div class="flex min-w-0 items-center gap-3">
           <button
-            class="topbar-icon-btn lg:hidden"
-            aria-label="Abrir menú de navegación"
+            class="inline-flex topbar-icon-btn lg:hidden"
+            type="button"
+            :aria-label="menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+            :aria-expanded="menuOpen"
+            aria-controls="app-sidebar"
             @click="menuOpen = !menuOpen"
           >
             <span class="material-symbols-outlined text-[21px]">{{ menuOpen ? 'close' : 'menu' }}</span>
@@ -153,7 +166,7 @@
           </div>
 
           <button
-            class="topbar-icon-btn"
+            class="inline-flex topbar-icon-btn"
             :title="isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
             :aria-label="isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
             @click="toggle"
@@ -217,7 +230,7 @@
   <Teleport to="body">
     <Transition name="overlay">
       <div v-if="showLogoutConfirm" class="fixed inset-0 z-50 flex items-center justify-center p-4" @mousedown.self="showLogoutConfirm = false" @keydown.esc="showLogoutConfirm = false">
-        <div class="absolute inset-0" style="background:rgba(15,23,42,0.5);backdrop-filter:blur(6px)" />
+        <div class="absolute inset-0" style="background:rgba(48,43,83,0.32);backdrop-filter:blur(5px)" />
         <div class="relative w-full max-w-xs rounded-2xl p-6 shadow-card" style="background:var(--color-surface);border:1px solid var(--color-border)">
           <div class="flex items-start gap-4">
             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style="background:var(--color-danger-bg)">
@@ -232,7 +245,7 @@
             <button class="btn-ghost flex-1" @click="showLogoutConfirm = false">Cancelar</button>
             <button
               class="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white"
-              style="background:var(--color-danger)"
+              style="background:var(--color-danger);color:var(--color-on-danger)"
               @click="handleLogout"
             >
               Cerrar sesión
@@ -245,7 +258,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useTheme } from '../composables/useTheme'
@@ -259,6 +272,17 @@ const router    = useRouter()
 const authStore = useAuthStore()
 const menuOpen  = ref(false)
 const { isDark, toggle } = useTheme()
+let desktopMediaQuery = null
+
+function closeMenuOnDesktop(event) {
+  if (event.matches) menuOpen.value = false
+}
+
+onMounted(() => {
+  desktopMediaQuery = window.matchMedia('(min-width: 1024px)')
+  desktopMediaQuery.addEventListener('change', closeMenuOnDesktop)
+})
+onBeforeUnmount(() => desktopMediaQuery?.removeEventListener('change', closeMenuOnDesktop))
 
 const sidebarCollapsed    = ref(localStorage.getItem('sidebar-collapsed') === 'true')
 const showLogoutConfirm   = ref(false)
@@ -343,8 +367,8 @@ const todayLabel = computed(() =>
 /* Barra superior */
 .app-topbar {
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border-soft);
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.045);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 2px 12px rgba(48,43,83,0.035);
 }
 .topbar-page-icon {
   width: 40px;
@@ -352,20 +376,19 @@ const todayLabel = computed(() =>
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(3, 36, 107, 0.08);
+  border: 1px solid var(--color-brand-border);
   border-radius: 13px;
   background: var(--color-brand-light);
-  color: var(--color-brand);
+  color: var(--color-brand-strong);
 }
 .topbar-icon-btn {
-  display: inline-flex;
   width: 40px;
   height: 40px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -373,9 +396,9 @@ const todayLabel = computed(() =>
 }
 .topbar-icon-btn:hover {
   transform: translateY(-1px);
-  border-color: rgba(3, 36, 107, 0.2);
+  border-color: var(--color-brand-border);
   background: var(--color-brand-light);
-  color: var(--color-brand);
+  color: var(--color-brand-strong);
 }
 .topbar-date {
   height: 40px;
@@ -383,14 +406,14 @@ const todayLabel = computed(() =>
   gap: 8px;
   padding: 0 12px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--color-surface-mid);
   color: var(--color-text-muted);
   font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
 }
-.topbar-date .material-symbols-outlined { color: var(--color-brand); }
+.topbar-date .material-symbols-outlined { color: var(--color-brand-strong); }
 .topbar-user {
   display: flex;
   height: 48px;
@@ -408,10 +431,10 @@ const todayLabel = computed(() =>
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(3, 36, 107, 0.08);
+  border: 1px solid var(--color-brand-border);
   border-radius: 11px;
   background: var(--color-brand-light);
-  color: var(--color-brand);
+  color: var(--color-brand-strong);
 }
 .topbar-logout {
   display: inline-flex;
@@ -421,7 +444,7 @@ const todayLabel = computed(() =>
   gap: 5px;
   padding: 0 9px;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -436,20 +459,34 @@ const todayLabel = computed(() =>
 }
 
 .app-sidebar {
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  background:
-    radial-gradient(ellipse at 12% 0%, rgba(77, 123, 211, 0.2), transparent 38%),
-    var(--sidebar-bg);
-  box-shadow: 12px 0 32px rgba(3, 16, 42, 0.16);
+  border-right: 1px solid var(--sidebar-border);
+  background: var(--sidebar-bg);
+  box-shadow: 4px 0 20px rgba(48,43,83,0.035);
 }
 .sidebar-brand {
   border-bottom: 1px solid var(--sidebar-border);
 }
+.sidebar-mobile-close {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sidebar-border);
+  border-radius: 999px;
+  background: var(--sidebar-hover-bg);
+  color: var(--sidebar-text);
+  cursor: pointer;
+}
+.sidebar-mobile-close:focus-visible {
+  outline: 2px solid var(--color-brand-strong);
+  outline-offset: 2px;
+}
 .sidebar-logo-mark {
-  border: 1px solid rgba(248, 189, 38, 0.28);
+  border: 1px solid var(--sidebar-border);
   background: var(--sidebar-logo-icon-bg);
   color: var(--sidebar-logo-icon-color);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  box-shadow: none;
 }
 .sidebar-section-divider {
   height: 1px;
@@ -471,7 +508,7 @@ const todayLabel = computed(() =>
 }
 .nav-link--active {
   border-color: var(--sidebar-active-border);
-  background: linear-gradient(100deg, var(--sidebar-active-bg), rgba(248, 189, 38, 0.04));
+  background: var(--sidebar-active-bg);
   font-weight: 700;
 }
 .nav-link--active::before {
@@ -485,7 +522,7 @@ const todayLabel = computed(() =>
   content: '';
 }
 .nav-link--active .nav-icon-shell {
-  background: rgba(248, 189, 38, 0.13);
+  background: color-mix(in srgb, var(--sidebar-active-icon) 12%, transparent);
 }
 .nav-icon--active { color: var(--sidebar-active-icon); }
 
@@ -499,10 +536,10 @@ const todayLabel = computed(() =>
   opacity: 1;
 }
 .nav-icon--idle { color: var(--sidebar-text); }
-.nav-link--idle:hover .nav-icon-shell { background: rgba(255, 255, 255, 0.07); }
+.nav-link--idle:hover .nav-icon-shell { background: var(--sidebar-hover-bg); }
 .sidebar-nav-link:focus-visible,
 .sidebar-collapse-btn:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-brand-strong);
   outline-offset: 2px;
 }
 

@@ -66,14 +66,14 @@
             >{{ opt.label }}</button>
           </div>
           <!-- Fecha desde/hasta -->
-          <FloatLabel variant="on" class="block w-36 shrink-0">
-            <input id="filtro-fecha-desde" v-model="fechaDesde" type="date" class="fintech-input w-36 text-xs" :class="{ 'p-filled': fechaDesde }" @change="recargar" />
-            <label for="filtro-fecha-desde" class="text-xs">Desde</label>
-          </FloatLabel>
-          <FloatLabel variant="on" class="block w-36 shrink-0">
-            <input id="filtro-fecha-hasta" v-model="fechaHasta" type="date" class="fintech-input w-36 text-xs" :class="{ 'p-filled': fechaHasta }" @change="recargar" />
-            <label for="filtro-fecha-hasta" class="text-xs">Hasta</label>
-          </FloatLabel>
+          <div class="w-full shrink-0 sm:w-36">
+            <label for="filtro-fecha-desde" class="mb-1 block text-xs font-semibold" style="color:var(--color-text-muted)">Desde</label>
+            <input id="filtro-fecha-desde" v-model="fechaDesde" type="date" class="fintech-input w-full text-xs" @change="recargar" />
+          </div>
+          <div class="w-full shrink-0 sm:w-36">
+            <label for="filtro-fecha-hasta" class="mb-1 block text-xs font-semibold" style="color:var(--color-text-muted)">Hasta</label>
+            <input id="filtro-fecha-hasta" v-model="fechaHasta" type="date" class="fintech-input w-full text-xs" @change="recargar" />
+          </div>
         </div>
       </div>
 
@@ -84,7 +84,7 @@
 
       <!-- Tabla transacciones -->
       <div v-else-if="txStore.transacciones.length" class="mt-4 fintech-card overflow-x-auto">
-        <table class="w-full min-w-[480px] text-sm">
+        <table v-responsive-table class="responsive-financial-table w-full min-w-[480px] text-sm">
           <thead>
             <tr style="border-bottom:1px solid var(--color-border)">
               <th class="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider" style="color:var(--color-text-muted)">Fecha</th>
@@ -158,7 +158,7 @@
     <Teleport to="body">
       <Transition name="modal">
         <div v-if="showMovModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div class="absolute inset-0" style="background:rgba(7,17,31,0.4);backdrop-filter:blur(6px)" @click="showMovModal = false" />
+          <div class="absolute inset-0" style="background:var(--color-overlay);backdrop-filter:blur(6px)" @click="showMovModal = false" />
           <div class="relative w-full max-w-sm rounded-2xl p-6" style="background:var(--color-surface);border:1px solid var(--color-border)">
             <h3 class="mb-4 font-semibold" style="color:var(--color-text-primary)">Registrar movimiento</h3>
             <form class="space-y-4" novalidate @submit.prevent="guardarMovimiento">

@@ -1,11 +1,11 @@
 <template>
   <div class="fintech-card p-5">
-    <div class="flex items-center justify-between mb-5">
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h3 class="text-sm font-semibold" style="color:var(--color-text-primary)">Flujo por cuenta</h3>
         <p class="text-[10px] mt-0.5" style="color:var(--color-text-muted)">{{ MESES[mesActual - 1] }} {{ anioActual }}</p>
       </div>
-      <div class="flex items-center gap-4 text-[10px]" style="color:var(--color-text-muted)">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px]" style="color:var(--color-text-muted)">
         <span class="flex items-center gap-1.5">
           <span class="inline-block h-2 w-2 rounded-full" style="background:var(--color-success)" />Ingresos
         </span>

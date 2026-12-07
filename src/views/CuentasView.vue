@@ -4,7 +4,6 @@
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Cuentas</h1>
-        <p class="mt-1 text-sm" style="color:var(--color-text-muted)">Control de tus billeteras y flujo de dinero.</p>
       </div>
       <div class="flex gap-2">
         <button
@@ -23,12 +22,11 @@
     </div>
 
     <!-- Saldo total consolidado -->
-    <div v-if="!store.loading && store.cuentas.length" class="mt-6 fintech-card p-6 text-center" style="background:linear-gradient(135deg,var(--color-brand-light) 0%,var(--color-surface) 100%)">
+    <div v-if="!store.loading && store.cuentas.length" class="mt-6 fintech-card p-6 text-center" style="background:var(--color-brand-light)">
       <p class="text-xs font-semibold uppercase tracking-widest" style="color:var(--color-text-muted)">Saldo total disponible</p>
       <p class="mt-2 font-mono font-bold" :style="{ fontSize: 'clamp(2rem,8vw,3rem)', color: store.saldo_total >= 0 ? 'var(--color-success)' : 'var(--color-danger)' }">
         {{ formatCurrency(store.saldo_total) }}
       </p>
-      <p class="mt-1 text-xs" style="color:var(--color-text-muted)">{{ store.cuentas.length }} cuenta{{ store.cuentas.length !== 1 ? 's' : '' }} activa{{ store.cuentas.length !== 1 ? 's' : '' }}</p>
     </div>
 
     <!-- Error -->

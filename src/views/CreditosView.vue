@@ -4,7 +4,6 @@
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Créditos recibidos</h1>
-        <p class="mt-1 text-sm" style="color:var(--color-text-muted)">Préstamos que tomaste para cubrir gastos, con interés simple o compuesto.</p>
       </div>
       <button class="btn-brand" @click="abrirNuevo">
         <span class="material-symbols-outlined text-[18px]">add</span>
@@ -23,7 +22,6 @@
           <span class="text-[10px] font-semibold uppercase tracking-widest" style="color:var(--color-text-muted)">Capital recibido</span>
         </div>
         <p class="font-mono text-xl font-bold" style="color:var(--color-text-primary)">{{ formatCurrency(kpi.capital) }}</p>
-        <p class="mt-0.5 text-[11px]" style="color:var(--color-text-muted)">{{ store.creditos.length }} crédito{{ store.creditos.length !== 1 ? 's' : '' }}</p>
       </div>
 
       <!-- Ya pagado -->
@@ -58,7 +56,6 @@
         <p class="font-mono text-xl font-bold" :style="{ color: kpi.restante > 0 ? 'var(--color-danger)' : 'var(--color-success)' }">
           {{ formatCurrency(kpi.restante) }}
         </p>
-        <p class="mt-0.5 text-[11px]" style="color:var(--color-text-muted)">{{ kpi.activos }} activo{{ kpi.activos !== 1 ? 's' : '' }}</p>
       </div>
     </div>
 

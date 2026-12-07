@@ -1,7 +1,7 @@
 <template>
   <section>
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div><h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Clientes de préstamos</h1><p class="mt-1 text-sm" style="color:var(--color-text-muted)">Historial y comportamiento de pago</p></div>
+      <div><h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Clientes de préstamos</h1></div>
       <button class="btn-brand" @click="nuevo"><span class="material-symbols-outlined">person_add</span> Nuevo cliente</button>
     </div>
     <p v-if="error" class="mt-4 text-sm" style="color:var(--color-danger)">{{ error }}</p>
@@ -30,7 +30,7 @@
             <article v-for="p in prestamosOrdenados" :key="p.id" class="rounded-xl border p-4" style="border-color:var(--color-border)">
               <div class="flex flex-wrap items-start justify-between gap-3"><div><h3 class="font-semibold" style="color:var(--color-text-primary)">Préstamo #{{ p.id }} · {{ money(p.capital) }}</h3><p class="mt-1 text-xs" style="color:var(--color-text-muted)">Inicio {{ fecha(p.fecha_inicio) }} <template v-if="p.dias_duracion">· Vence {{ fechaFin(p) }}</template><template v-else>· Sin vencimiento definido</template> · {{ p.pagos.length }} abonos</p></div><span class="rounded-full px-2.5 py-1 text-xs font-semibold" :style="badge(p.categoria_pago)">{{ labels[p.categoria_pago] || p.categoria_pago }}</span></div>
               <div class="mt-4 overflow-x-auto rounded-lg border" style="border-color:var(--color-border)">
-                <table class="w-full min-w-[420px] text-left text-xs"><thead style="background:var(--color-surface-mid);color:var(--color-text-muted)"><tr><th class="px-3 py-2">Fecha de abono</th><th class="px-3 py-2">Detalle</th><th class="px-3 py-2 text-right">Monto</th></tr></thead><tbody><tr v-for="pago in pagosOrdenados(p)" :key="pago.id" class="border-t" style="border-color:var(--color-border);color:var(--color-text-secondary)"><td class="px-3 py-2">{{ fecha(pago.fecha_pago) }}</td><td class="px-3 py-2">{{ pago.nota || 'Abono' }}</td><td class="px-3 py-2 text-right font-mono">{{ money(pago.monto) }}</td></tr><tr v-if="!p.pagos.length"><td colspan="3" class="px-3 py-4 text-center" style="color:var(--color-text-muted)">Sin abonos registrados</td></tr></tbody></table>
+                <table v-responsive-table class="responsive-financial-table w-full min-w-[420px] text-left text-xs"><thead style="background:var(--color-surface-mid);color:var(--color-text-muted)"><tr><th class="px-3 py-2">Fecha de abono</th><th class="px-3 py-2">Detalle</th><th class="px-3 py-2 text-right">Monto</th></tr></thead><tbody><tr v-for="pago in pagosOrdenados(p)" :key="pago.id" class="border-t" style="border-color:var(--color-border);color:var(--color-text-secondary)"><td class="px-3 py-2">{{ fecha(pago.fecha_pago) }}</td><td class="px-3 py-2">{{ pago.nota || 'Abono' }}</td><td class="px-3 py-2 text-right font-mono">{{ money(pago.monto) }}</td></tr><tr v-if="!p.pagos.length"><td colspan="3" class="px-3 py-4 text-center" style="color:var(--color-text-muted)">Sin abonos registrados</td></tr></tbody></table>
               </div>
             </article>
           </div>

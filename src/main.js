@@ -10,6 +10,7 @@ import App from './App.vue'
 import router from './router'
 import 'material-symbols/outlined.css'
 import './style.css'
+import { applyResponsiveTableLabels } from './utils/responsiveTable'
 
 const app = createApp(App)
 app.use(createPinia())
@@ -24,4 +25,8 @@ app.use(PrimeVue, {
 app.component('Column', Column)
 app.component('Tag', Tag)
 app.component('FloatLabel', FloatLabel)
+app.directive('responsive-table', {
+  mounted: applyResponsiveTableLabels,
+  updated: applyResponsiveTableLabels,
+})
 app.mount('#app')

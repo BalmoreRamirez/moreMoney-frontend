@@ -84,7 +84,7 @@
         <h2 class="mb-3 text-sm font-semibold" style="color:var(--color-text-secondary)">Tabla de amortización</h2>
 
         <div class="fintech-card overflow-x-auto">
-          <table class="min-w-[600px] w-full text-sm">
+          <table v-responsive-table class="responsive-financial-table min-w-[600px] w-full text-sm">
             <thead>
               <tr style="border-bottom:1px solid var(--color-border)">
                 <th class="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider" style="color:var(--color-text-muted)">#</th>

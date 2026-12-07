@@ -4,7 +4,6 @@
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Egresos</h1>
-        <p class="mt-1 text-sm" style="color:var(--color-text-secondary)">Gastos manuales registrados en tus cuentas.</p>
       </div>
       <button class="btn-brand" @click="abrirCrear">
         <span class="material-symbols-outlined text-[18px]">add</span>
@@ -91,7 +90,7 @@
     <Teleport to="body">
       <Transition name="modal">
         <div v-if="egresoEliminar" class="fixed inset-0 z-50 flex items-center justify-center p-4" @mousedown.self="egresoEliminar = null">
-          <div class="absolute inset-0" style="background:rgba(15,23,42,0.45);backdrop-filter:blur(6px)" />
+          <div class="absolute inset-0" style="background:var(--color-overlay);backdrop-filter:blur(6px)" />
           <div class="relative w-full max-w-sm rounded-2xl p-6 shadow-card" style="background:var(--color-surface);border:1px solid var(--color-danger-border)">
             <p class="text-base font-semibold" style="color:var(--color-text-primary)">¿Eliminar egreso?</p>
             <p class="mt-1 text-sm" style="color:var(--color-text-secondary)">{{ egresoEliminar?.descripcion }} — {{ formatCurrency(egresoEliminar?.monto) }}</p>
@@ -99,7 +98,7 @@
               <button class="flex-1 rounded-xl py-2.5 text-sm" style="color:var(--color-text-muted);background:var(--color-surface-mid)" @click="egresoEliminar = null">Cancelar</button>
               <button
                 class="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white"
-                style="background:var(--color-danger)"
+                style="background:var(--color-danger);color:var(--color-on-danger)"
                 :disabled="deleting"
                 @click="eliminar"
               >{{ deleting ? 'Eliminando…' : 'Eliminar' }}</button>

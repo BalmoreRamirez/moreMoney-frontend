@@ -4,7 +4,6 @@
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Compras</h1>
-        <p class="mt-1 text-sm" style="color:var(--color-text-secondary)">Gestión de gastos normales y compras a tasa cero.</p>
       </div>
 
       <div class="flex items-center gap-3">
@@ -445,7 +444,7 @@
       <div
         v-if="selectedDay"
         class="fixed inset-0 z-50 flex items-center justify-center p-4"
-        style="background:rgba(15,23,42,0.5);backdrop-filter:blur(2px)"
+        style="background:var(--color-overlay);backdrop-filter:blur(2px)"
         @click.self="clearDay"
       >
         <div class="modal-box w-full max-w-lg rounded-2xl shadow-2xl flex flex-col" style="max-height:85vh">
@@ -901,8 +900,8 @@ function exportPDF() {
 }
 .cal-nav-btn:hover {
   background: var(--color-brand-light);
-  border-color: var(--color-brand);
-  color: var(--color-brand);
+  border-color: var(--color-brand-strong);
+  color: var(--color-brand-strong);
 }
 
 .cal-today-btn {
@@ -919,8 +918,8 @@ function exportPDF() {
 }
 .cal-today-btn:hover {
   background: var(--color-brand-light);
-  border-color: var(--color-brand);
-  color: var(--color-brand);
+  border-color: var(--color-brand-strong);
+  color: var(--color-brand-strong);
 }
 
 /* Modal */

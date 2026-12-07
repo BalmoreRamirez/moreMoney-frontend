@@ -4,25 +4,25 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Urbanist', 'sans-serif'],
-        mono: ['Roboto Mono', 'monospace'],
+        sans: ['Montserrat', 'sans-serif'],
+        mono: ['Montserrat', 'sans-serif'],
       },
       colors: {
-        // Primario — brand navy
+        // Tokens de marca y estados financieros
         navy: {
           DEFAULT: 'var(--color-brand)',
-          50:  '#E8EDF8',
-          100: '#C6D2EC',
-          200: '#8FA8D5',
-          300: '#5880BE',
-          400: '#2D5991',
-          500: '#03246B',
-          600: '#021C53',
-          700: '#01133B',
-          800: '#010D2A',
-          900: '#000714',
+          50:  '#F4F1FA',
+          100: '#EAE6F6',
+          200: '#D4CDEB',
+          300: '#B8ACD8',
+          400: '#9688C2',
+          500: '#8275B6',
+          600: '#695B9A',
+          700: '#5D508E',
+          800: '#474258',
+          900: '#302B53',
         },
-        // Accent — golden
+        // Accent lavanda
         gold: {
           DEFAULT: 'var(--color-accent)',
           light:   'var(--color-accent-bg)',
@@ -48,13 +48,15 @@ export default {
         },
       },
       borderRadius: {
-        card: '1rem',
+        card: '1.375rem',
+        xl: '1.125rem',
+        '2xl': '1.375rem',
       },
       boxShadow: {
-        glow:    '0 24px 80px rgba(15, 23, 42, 0.18)',
-        card:    '0 4px 24px rgba(10, 25, 47, 0.35)',
-        success: '0 0 20px rgba(16, 185, 129, 0.25)',
-        danger:  '0 0 20px rgba(220, 38, 38, 0.25)',
+        glow:    'var(--shadow-float)',
+        card:    'var(--shadow-soft)',
+        success: '0 4px 16px rgba(39, 133, 101, 0.12)',
+        danger:  '0 4px 16px rgba(163, 77, 96, 0.12)',
       },
     },
   },

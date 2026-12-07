@@ -6,6 +6,19 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [vue()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            const primeVuePath = id.split('/node_modules/primevue/')[1]
+            if (primeVuePath || id.includes('/node_modules/@primeuix/')) return 'primevue'
+          },
+        },
+      },
+      // El tamaño minificado sin compresión supera el transferido: los chunks mayores
+      // del build actual se comprimen por debajo de 210 kB.
+      chunkSizeWarningLimit: 750,
+    },
     server: {
       host: '0.0.0.0',
       watch: {

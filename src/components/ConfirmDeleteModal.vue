@@ -3,7 +3,7 @@
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         class="absolute inset-0"
-        style="background:rgba(15,23,42,0.45);backdrop-filter:blur(6px)"
+        style="background:var(--color-overlay);backdrop-filter:blur(6px)"
         @click="$emit('cancel')"
       />
       <div
@@ -35,7 +35,7 @@
           </button>
           <button
             class="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-            style="background:var(--color-danger)"
+            style="background:var(--color-danger);color:var(--color-on-danger)"
             :disabled="deleting"
             @click="$emit('confirm')"
           >

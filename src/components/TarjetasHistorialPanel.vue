@@ -34,7 +34,7 @@
     </div>
 
     <template v-else>
-      <div class="flex gap-4">
+      <div class="flex flex-col gap-4">
         <!-- Chart -->
         <div class="flex-1 min-w-0">
           <apexchart
@@ -46,7 +46,7 @@
         </div>
 
         <!-- Leyenda + totales -->
-        <div class="flex flex-col gap-2 shrink-0" style="width:148px">
+        <div class="grid w-full grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">
           <div
             v-for="(t, i) in tarjetas"
             :key="t.id"
@@ -109,6 +109,7 @@ import { getChartPalette } from '../utils/chartPalette'
 const { isDark } = useTheme()
 const apexTheme  = computed(() => isDark.value ? 'dark' : 'light')
 const palette    = computed(() => getChartPalette(isDark.value))
+const chartColors = computed(() => palette.value.series)
 
 const MESES_SHORT = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
 
@@ -146,6 +147,7 @@ function pctNormales(t) {
   return Math.round((mesActualNormales(t) / total) * 100)
 }
 function pctCuotas(t) {
+  if (mesActualNormales(t) + mesActualCuotas(t) === 0) return 0
   return 100 - pctNormales(t)
 }
 
@@ -220,5 +222,14 @@ const chartOptions = computed(() => ({
     style: { fontSize: '11px', fontFamily: 'inherit' },
     y: { formatter: (val) => formatCurrency(val) },
   },
+  responsive: [{
+    breakpoint: 640,
+    options: {
+      xaxis: {
+        tickAmount: 6,
+        labels: { rotate: -45, rotateAlways: true, hideOverlappingLabels: true },
+      },
+    },
+  }],
 }))
 </script>

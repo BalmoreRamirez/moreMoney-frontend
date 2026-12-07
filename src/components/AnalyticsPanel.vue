@@ -26,7 +26,7 @@
     </div>
 
     <template v-else-if="allLabels.length">
-      <div class="flex gap-4">
+      <div class="flex flex-col gap-4 sm:flex-row">
 
         <!-- ── Chart ──────────────────────────────────────────────────────── -->
         <div class="flex-1 min-w-0">
@@ -39,7 +39,7 @@
         </div>
 
         <!-- ── Cards ──────────────────────────────────────────────────────── -->
-        <div class="flex flex-col gap-3 shrink-0" style="width:160px">
+        <div class="grid w-full grid-cols-2 gap-3 sm:flex sm:w-[160px] sm:shrink-0 sm:flex-col">
 
           <!-- Tarjetas -->
           <div class="rounded-2xl p-4"
@@ -177,8 +177,9 @@ function formatLabel(label) {
   }
   if (periodo.value === 'semana') return `S${label.split('-')[1]}`
   if (periodo.value === 'mes') {
-    const [, m] = label.split('-')
-    return MESES_SHORT[parseInt(m) - 1]
+    const [year, m] = label.split('-')
+    const mes = MESES_SHORT[parseInt(m) - 1]
+    return allLabels.value.length > 12 ? `${mes} '${year.slice(-2)}` : mes
   }
   return label
 }
@@ -295,5 +296,16 @@ const chartOptions = computed(() => ({
       </div>`
     },
   },
+
+  responsive: [{
+    breakpoint: 640,
+    options: {
+      chart: { height: 220 },
+      xaxis: {
+        tickAmount: 6,
+        labels: { rotate: -45, rotateAlways: true, hideOverlappingLabels: true },
+      },
+    },
+  }],
 }))
 </script>

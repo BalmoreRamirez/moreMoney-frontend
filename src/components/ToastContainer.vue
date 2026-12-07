@@ -58,9 +58,10 @@ const icons = {
   min-width: 280px;
   max-width: 380px;
   padding: 14px 14px 14px 16px;
-  border-radius: 14px;
-  border-left: 4px solid;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid;
+  border-radius: 18px;
+  box-shadow: var(--shadow-float);
   pointer-events: all;
   backdrop-filter: blur(12px);
 }
@@ -130,8 +131,8 @@ const icons = {
 .toast-close:hover { opacity: 1; }
 
 /* Animación entrada/salida */
-.toast-enter-active { transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); }
-.toast-leave-active { transition: all 0.25s ease; }
+.toast-enter-active { transition: all 180ms ease; }
+.toast-leave-active { transition: all 160ms ease; }
 
 .toast-enter-from {
   opacity: 0;

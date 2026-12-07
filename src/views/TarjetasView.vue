@@ -4,9 +4,6 @@
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Tarjetas</h1>
-        <p class="mt-1 text-sm" style="color:var(--color-text-secondary)">
-          {{ store.total }} tarjeta{{ store.total !== 1 ? 's' : '' }} registrada{{ store.total !== 1 ? 's' : '' }}
-        </p>
       </div>
       <button
         class="btn-brand"
@@ -91,6 +88,7 @@
               style="transition:stroke-dashoffset 0.6s ease"
             />
             <circle
+              v-if="pctGastado(t) > 0"
               :cx="50 + 40 * Math.sin(2 * Math.PI * pctGastado(t) / 100)"
               :cy="50 - 40 * Math.cos(2 * Math.PI * pctGastado(t) / 100)"
               r="4.5"
@@ -169,6 +167,8 @@
       </button>
     </div>
 
+    <TarjetasHistorialPanel class="mt-6" />
+
     <!-- Modal crear/editar -->
     <TarjetaFormModal
       v-model="showModal"
@@ -180,7 +180,7 @@
     <Teleport to="body">
       <Transition name="modal">
         <div v-if="deleteTarget" class="fixed inset-0 z-50 flex items-center justify-center p-4" @mousedown.self="deleteTarget = null">
-          <div class="absolute inset-0" style="background: rgba(7,17,31,0.8); backdrop-filter: blur(6px)" />
+          <div class="absolute inset-0" style="background:var(--color-overlay);backdrop-filter:blur(6px)" />
           <div class="relative w-full max-w-sm rounded-2xl p-6 shadow-card" style="background:var(--color-surface);border:1px solid var(--color-border)">
             <div class="flex items-start gap-4">
               <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style="background:var(--color-danger-bg)">
@@ -198,7 +198,7 @@
               <button class="flex-1 rounded-xl py-2.5 text-sm font-medium transition-colors" style="color:var(--color-text-secondary);background:var(--color-surface-mid);border:none;cursor:pointer" @click="deleteTarget = null">Cancelar</button>
               <button
                 class="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-                style="background:var(--color-danger)"
+                style="background:var(--color-danger);color:var(--color-on-danger)"
                 :disabled="deleting"
                 @click="doDelete"
               >
@@ -221,6 +221,7 @@ import TarjetaFormModal from '../components/TarjetaFormModal.vue'
 import { formatCurrency } from '../utils/currency'
 import { estimarPagoCompraHoy } from '../utils/tarjetaRecomendacion'
 import { useToast } from '../composables/useToast'
+import TarjetasHistorialPanel from '../components/TarjetasHistorialPanel.vue'
 
 const store  = useTarjetasStore()
 const router = useRouter()
@@ -327,7 +328,7 @@ async function doDelete() {
 }
 .card-item:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+  box-shadow: var(--shadow-soft);
 }
 
 .action-btn {

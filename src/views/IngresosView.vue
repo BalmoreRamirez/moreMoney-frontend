@@ -4,7 +4,6 @@
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold" style="color:var(--color-text-primary)">Ingresos</h1>
-        <p class="mt-1 text-sm" style="color:var(--color-text-muted)">{{ tabDescription }}</p>
       </div>
       <button class="btn-brand" @click="onTabCreate">
         <span class="material-symbols-outlined text-[18px]">add</span>
@@ -19,7 +18,7 @@
         :key="tab.key"
         class="rounded-lg px-4 py-2 text-sm font-semibold transition-all"
         :style="activeTab === tab.key
-          ? 'background:var(--color-brand);color:#fff;box-shadow:0 2px 8px rgba(3,36,107,0.2)'
+          ? 'background:var(--color-brand-light);color:var(--color-brand-strong)'
           : 'color:var(--color-text-secondary)'"
         @click="activeTab = tab.key"
       >
@@ -464,12 +463,6 @@ const tabCreateLabel = computed(() => ({
   sueldos:     'Nuevo sueldo',
   inversiones: 'Nueva inversión',
   otros:       'Nuevo ingreso',
-}[activeTab.value]))
-
-const tabDescription = computed(() => ({
-  sueldos: 'Consulta tus sueldos y cobros registrados.',
-  inversiones: 'Sigue el capital, los cobros y la rentabilidad.',
-  otros: 'Administra tus otros ingresos registrados.',
 }[activeTab.value]))
 
 const emptyInvestmentsText = computed(() => {

@@ -8,7 +8,7 @@
         @mousedown.self="$emit('close')"
         @keydown.esc="$emit('close')"
       >
-        <div class="absolute inset-0" style="background:rgba(15,23,42,0.5);backdrop-filter:blur(5px)" />
+        <div class="absolute inset-0" style="background:var(--color-overlay);backdrop-filter:blur(5px)" />
         <section
           class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-5 shadow-card sm:p-6"
           style="background:var(--color-surface);border:1px solid var(--color-border)"
@@ -81,7 +81,7 @@
             </div>
             <div v-else class="fintech-card overflow-hidden">
               <div class="hidden overflow-x-auto sm:block">
-                <table class="w-full min-w-[480px] text-sm">
+                <table v-responsive-table class="responsive-financial-table w-full min-w-[480px] text-sm">
                   <thead>
                     <tr style="border-bottom:1px solid var(--color-border)">
                       <th class="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider" style="color:var(--color-text-muted)">Fecha</th>

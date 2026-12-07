@@ -488,7 +488,7 @@
           class="fixed inset-0 z-50 flex items-center justify-center p-4"
           @mousedown.self="showDeleteConfirm = false"
           @keydown.esc="showDeleteConfirm = false">
-          <div class="absolute inset-0" style="background:rgba(15,23,42,0.45);backdrop-filter:blur(6px)" />
+          <div class="absolute inset-0" style="background:var(--color-overlay);backdrop-filter:blur(6px)" />
           <div class="relative w-full max-w-sm rounded-2xl p-6 shadow-card" style="background:var(--color-surface);border:1px solid var(--color-border)">
             <div class="mb-1 flex items-center gap-3">
               <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style="background:var(--color-danger-bg)">
@@ -609,20 +609,8 @@ async function onTasaCeroSaved(payload) {
 
 const data = computed(() => store.tarjeta)
 
-// ── Plástico ──────────────────────────────────────────────
-const GRADIENTS = [
-  ['#0D47A1','#1565C0'], ['#004B49','#00695C'], ['#1B5E20','#2E7D32'],
-  ['#4A148C','#6A1B9A'], ['#880E4F','#AD1457'], ['#E65100','#EF6C00'],
-  ['#263238','#37474F'], ['#1A237E','#283593'],
-]
-function bankHash(name = '') {
-  let h = 0; for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h)
-  return Math.abs(h) % GRADIENTS.length
-}
-const cardStyle = computed(() => {
-  const [from, to] = GRADIENTS[bankHash(data.value?.tarjeta?.banco)]
-  return { background: `linear-gradient(135deg, ${from} 0%, ${to} 100%)` }
-})
+// ── Apariencia de tarjeta ──────────────────────────────────
+const cardStyle = computed(() => ({ background: 'var(--color-card-surface)' }))
 
 const usagePct = computed(() => {
   if (!data.value) return 0
@@ -784,15 +772,15 @@ function formatDate(d) {
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.15s, transform 0.1s;
-  background: var(--color-brand);
-  color: #fff;
+  background: var(--color-button-primary);
+  color: #FFFFFF;
   border: none;
 }
 .add-btn:hover { opacity: 0.88; transform: translateY(-1px); }
 
 .add-btn--outline {
   background: transparent;
-  color: var(--color-brand);
+  color: var(--color-brand-strong);
   border: 1.5px solid var(--color-brand);
 }
 .add-btn--outline:hover { background: var(--color-brand-light); }
@@ -822,7 +810,7 @@ function formatDate(d) {
   background: var(--color-surface-mid);
   color: var(--color-text-muted);
 }
-.row-btn:hover { background: var(--color-brand-light); color: var(--color-brand); }
+.row-btn:hover { background: var(--color-brand-light); color: var(--color-brand-strong); }
 .row-btn--danger:hover { background: rgba(220,38,38,0.1); color: var(--color-danger); }
 .row-btn:disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
 
@@ -839,7 +827,7 @@ function formatDate(d) {
   cursor: pointer;
   transition: opacity 0.15s;
   background: var(--color-danger);
-  color: #fff;
+  color: var(--color-on-danger);
   border: none;
 }
 .btn-danger:hover { opacity: 0.88; }
