@@ -203,7 +203,7 @@
       <div class="mt-4">
 
         <!-- Sin datos -->
-        <div v-if="loansWithRange.length === 0 && !store.loading"
+        <div v-if="!hasCalendarData && !store.loading"
           class="fintech-card flex flex-col items-center gap-3 py-14 text-center">
           <span class="material-symbols-outlined text-4xl" style="color:var(--color-text-muted)">calendar_month</span>
           <p class="text-sm font-medium" style="color:var(--color-text-secondary)">Sin préstamos con duración configurada</p>
@@ -228,11 +228,16 @@
             </div>
           </div>
 
+          <p class="mb-2 flex items-center gap-1.5 text-xs" style="color:var(--color-text-muted)">
+            <span class="material-symbols-outlined text-[15px]" style="color:var(--color-success)">payments</span>
+            Total recibido y personas que pagaron por fecha
+          </p>
+
           <!-- Tarjeta del calendario -->
           <div class="fintech-card overflow-hidden">
             <!-- Navegación de mes -->
             <div class="flex items-center justify-between px-5 py-4" style="border-bottom:1px solid var(--color-border)">
-              <button class="icon-btn" @click="prevMonth">
+              <button class="icon-btn" aria-label="Mes anterior" @click="prevMonth">
                 <span class="material-symbols-outlined text-[20px]">chevron_left</span>
               </button>
               <div class="flex items-center gap-3">
@@ -245,7 +250,7 @@
                   Hoy
                 </button>
               </div>
-              <button class="icon-btn" @click="nextMonth">
+              <button class="icon-btn" aria-label="Mes siguiente" @click="nextMonth">
                 <span class="material-symbols-outlined text-[20px]">chevron_right</span>
               </button>
             </div>
@@ -266,7 +271,11 @@
                 v-for="(cell, idx) in calendarCells"
                 :key="idx"
                 class="min-h-[56px] rounded-lg p-1.5"
-                style="background:var(--color-surface)"
+                :style="{
+                  background: 'var(--color-surface)',
+                  outline: cell && selectedPaymentsDate?.date === cell.dateKey ? '2px solid var(--color-brand)' : 'none',
+                  outlineOffset: '-2px',
+                }"
               >
                 <template v-if="cell">
                   <!-- Número del día -->
@@ -278,6 +287,21 @@
                         : 'color:var(--color-text-secondary)'"
                     >{{ cell.day }}</span>
                   </div>
+
+                  <button
+                    v-if="cell.payments.length"
+                    type="button"
+                    class="mb-1 block w-full truncate rounded-md px-0.5 py-1 text-[8px] font-bold leading-tight sm:text-[10px]"
+                    style="background:var(--color-brand-light);color:var(--color-brand-strong)"
+                    :title="`${cell.paymentCount} pagos de ${cell.payerCount} personas · ${formatCurrency(cell.paymentTotalCents / 100)} recibidos`"
+                    :aria-label="`Ver ${cell.paymentCount} pagos de ${cell.payerCount} personas el ${formatFecha(cell.dateKey)}: ${formatCurrency(cell.paymentTotalCents / 100)} recibidos`"
+                    @click="selectedPaymentsDate = { date: cell.dateKey, payments: cell.payments, totalCents: cell.paymentTotalCents, paymentCount: cell.paymentCount, payerCount: cell.payerCount }"
+                  >
+                    <span class="block sm:hidden">{{ formatCurrencyCompact(cell.paymentTotalCents) }}</span>
+                    <span class="hidden sm:block">{{ formatCurrency(cell.paymentTotalCents / 100) }}</span>
+                    <span class="block font-medium sm:hidden">{{ cell.payerCount }} pers.</span>
+                    <span class="hidden font-medium sm:block">{{ cell.paymentCount }} pago{{ cell.paymentCount === 1 ? '' : 's' }} · {{ cell.payerCount }} pers.</span>
+                  </button>
 
                   <!-- Barras de préstamos -->
                   <div class="space-y-0.5">
@@ -291,7 +315,7 @@
                         'loan-bar--mid':   !loan.isStart && !loan.isEnd,
                       }"
                       :style="{ background: loan.color, color: palette.calendarText }"
-                      :title="`${loan.nombre}${loan.isStart ? ' · Inicio' : loan.isEnd ? ' · Vence' : ''}`"
+                      :title="titlePrestamoCalendario(loan)"
                     >
                       <span
                         v-if="loan.isStart"
@@ -303,7 +327,70 @@
                 </template>
               </div>
             </div>
+
           </div>
+
+          <Teleport to="body">
+            <Transition name="modal">
+              <div
+                v-if="selectedPaymentsDate"
+                class="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto p-4"
+                @click.self="selectedPaymentsDate = null"
+              >
+                <div class="absolute inset-0" style="background:var(--color-overlay);backdrop-filter:blur(4px)" @click="selectedPaymentsDate = null" />
+                <section
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="prestamos-cobros-modal-title"
+                  class="relative flex max-h-[calc(100vh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl shadow-card"
+                  style="background:var(--color-surface);border:1px solid var(--color-border)"
+                >
+                  <header class="flex shrink-0 items-start justify-between gap-4 border-b p-5 sm:p-6" style="border-color:var(--color-border)">
+                    <div class="min-w-0">
+                      <h2 id="prestamos-cobros-modal-title" class="text-lg font-semibold" style="color:var(--color-text-primary)">
+                        Cobros recibidos
+                      </h2>
+                      <p class="mt-0.5 text-sm" style="color:var(--color-text-secondary)">{{ formatFecha(selectedPaymentsDate.date) }}</p>
+                    </div>
+                    <button type="button" class="modal-close-btn" aria-label="Cerrar detalle de cobros" @click="selectedPaymentsDate = null">
+                      <span class="material-symbols-outlined text-[20px]">close</span>
+                    </button>
+                  </header>
+
+                  <div class="overflow-y-auto p-5 sm:p-6">
+                    <div class="flex items-end justify-between gap-3 rounded-xl p-4" style="background:var(--color-brand-light)">
+                      <div>
+                        <p class="text-xs font-medium" style="color:var(--color-text-secondary)">Total recibido</p>
+                        <p class="mt-1 font-mono text-2xl font-bold" style="color:var(--color-brand-strong)">
+                          {{ formatCurrency(selectedPaymentsDate.totalCents / 100) }}
+                        </p>
+                      </div>
+                      <p class="shrink-0 text-right text-xs" style="color:var(--color-text-secondary)">
+                        {{ selectedPaymentsDate.paymentCount }} pago{{ selectedPaymentsDate.paymentCount === 1 ? '' : 's' }}<br>
+                        {{ selectedPaymentsDate.payerCount }} persona{{ selectedPaymentsDate.payerCount === 1 ? '' : 's' }}
+                      </p>
+                    </div>
+
+                    <h3 class="mb-2 mt-5 text-xs font-semibold uppercase tracking-wide" style="color:var(--color-text-muted)">Detalle de pagos</h3>
+                    <ul class="divide-y" style="border-color:var(--color-border)">
+                      <li
+                        v-for="payment in selectedPaymentsDate.payments"
+                        :key="payment.id"
+                        class="flex items-center justify-between gap-3 py-3 text-sm"
+                      >
+                        <button class="min-w-0 truncate text-left font-medium hover:underline" style="color:var(--color-text-primary)" @click="irAlPrestamo(payment.loanId)">
+                          {{ payment.nombre }}<span v-if="payment.nota" class="font-normal" style="color:var(--color-text-muted)"> · {{ payment.nota }}</span>
+                        </button>
+                        <span class="shrink-0 font-mono font-semibold" style="color:var(--color-success)">
+                          {{ formatCurrency(payment.amountCents / 100) }}
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+              </div>
+            </Transition>
+          </Teleport>
         </template>
       </div>
     </template>
@@ -357,6 +444,7 @@ const FILTROS = [
 
 const filtro = ref('activo')
 const selectedPrestamos = ref([])
+const selectedPaymentsDate = ref(null)
 
 const kpi = computed(() => {
   const list     = store.prestamos
@@ -373,19 +461,36 @@ onMounted(() => {
   Promise.all([cuentasStore.fetchCuentas(), store.fetchPrestamos({ estado: 'activo' })])
   timerActualizacionFecha = setInterval(() => { hoy.value = todayDateInput() }, 60_000)
 })
-onUnmounted(() => clearInterval(timerActualizacionFecha))
+onUnmounted(() => {
+  clearInterval(timerActualizacionFecha)
+  window.removeEventListener('keydown', cerrarCobrosConEscape)
+})
+
+watch(selectedPaymentsDate, (selected) => {
+  if (typeof window === 'undefined') return
+  if (selected) window.addEventListener('keydown', cerrarCobrosConEscape)
+  else window.removeEventListener('keydown', cerrarCobrosConEscape)
+})
 
 function setFiltro(val) {
   selectedPrestamos.value = []
+  selectedPaymentsDate.value = null
   filtro.value = val
   if (val === 'calendario') {
-    store.fetchPrestamos({ estado: 'activo' })
+    store.fetchPrestamos()
   } else {
     store.fetchPrestamos(val ? { estado: val } : {})
   }
 }
 
 function goToDetalle(id) { router.push({ name: 'prestamo-detalle', params: { id: encodeUrlSegment(id) } }) }
+function cerrarCobrosConEscape(event) {
+  if (event.key === 'Escape') selectedPaymentsDate.value = null
+}
+function irAlPrestamo(id) {
+  selectedPaymentsDate.value = null
+  goToDetalle(id)
+}
 function pctTasa(t) { return parseFloat((parseFloat(t) * 100).toFixed(2)) }
 function etiquetaPago(k) { return ({ anticipado: 'Pagó antes', puntual: 'Pagó a tiempo', tardio: 'Pagó tarde', vencido: 'Vencido', pendiente: 'En curso', sin_vencimiento: 'Sin vencimiento' })[k] || '' }
 function formatFecha(fecha) {
@@ -444,14 +549,32 @@ const MONTHS_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','ago
 const monthLabel = computed(() => `${MONTHS_ES[calMonth.value]} ${calYear.value}`)
 
 function prevMonth() {
+  selectedPaymentsDate.value = null
   if (calMonth.value === 0) { calYear.value--; calMonth.value = 11 }
   else calMonth.value--
 }
 function nextMonth() {
+  selectedPaymentsDate.value = null
   if (calMonth.value === 11) { calYear.value++; calMonth.value = 0 }
   else calMonth.value++
 }
-function goToToday() { calYear.value = today.getFullYear(); calMonth.value = today.getMonth() }
+function goToToday() {
+  selectedPaymentsDate.value = null
+  calYear.value = today.getFullYear()
+  calMonth.value = today.getMonth()
+}
+
+function formatCurrencyCompact(centavos) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1,
+  }).format(centavos / 100)
+}
+
+function titlePrestamoCalendario(loan) {
+  if (loan.isStart) return `${loan.nombre} · Inicio`
+  if (loan.isEnd) return `${loan.nombre} · Vence`
+  return loan.nombre
+}
 
 function isSameDay(a, b) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
@@ -459,14 +582,23 @@ function isSameDay(a, b) {
 
 const loansWithRange = computed(() =>
   store.prestamos
-    .filter(p => p.fecha_inicio && p.dias_duracion)
+    .filter(p => p.estado === 'activo' && p.fecha_inicio && Number(p.dias_duracion) > 0)
     .map((p, i) => {
       const start = new Date(p.fecha_inicio + 'T00:00:00')
       const end   = new Date(start)
       end.setDate(end.getDate() + p.dias_duracion - 1)
       const colors = palette.value.calendarRanges
-      return { ...p, color: colors[i % colors.length], rangeStart: start, rangeEnd: end }
+      return {
+        ...p,
+        color: colors[i % colors.length],
+        rangeStart: start,
+        rangeEnd: end,
+      }
     })
+)
+
+const hasCalendarData = computed(() =>
+  loansWithRange.value.length > 0 || store.prestamos.some(prestamo => prestamo.pagos?.length)
 )
 
 const calendarCells = computed(() => {
@@ -492,7 +624,36 @@ const calendarCells = computed(() => {
         isStart: isSameDay(date, p.rangeStart),
         isEnd:   isSameDay(date, p.rangeEnd),
       }))
-    cells.push({ day: d, isToday: isSameDay(date, today), loans })
+    const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    const payments = store.prestamos.flatMap(loan =>
+      (loan.pagos || [])
+        .filter(payment => payment.fecha_pago === dateKey)
+        .map(payment => {
+          const nombre = loan.cliente?.nombre || loan.deudor_nombre
+          const normalizedName = String(nombre || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-SV')
+          return {
+            id: `${loan.id}-${payment.id}`,
+            loanId: loan.id,
+            nombre,
+            nota: payment.nota || '',
+            amountCents: Math.round(Number(payment.monto) * 100),
+            payerKey: loan.cliente_id ? `cliente-${loan.cliente_id}` : `nombre-${normalizedName}`,
+          }
+        })
+        .filter(payment => Number.isFinite(payment.amountCents) && payment.amountCents > 0)
+    )
+    const paymentTotalCents = payments.reduce((total, payment) => total + payment.amountCents, 0)
+    const payerCount = new Set(payments.map(payment => payment.payerKey)).size
+    cells.push({
+      day: d,
+      dateKey,
+      isToday: isSameDay(date, today),
+      loans,
+      payments,
+      paymentTotalCents,
+      paymentCount: payments.length,
+      payerCount,
+    })
   }
 
   return cells
@@ -567,4 +728,9 @@ function exportSelectedStatement() {
 .loan-bar--mid {
   border-radius: 0;
 }
+
+.modal-enter-active,
+.modal-leave-active { transition: opacity 160ms ease; }
+.modal-enter-from,
+.modal-leave-to { opacity: 0; }
 </style>
