@@ -378,9 +378,17 @@
                         :key="payment.id"
                         class="flex items-center justify-between gap-3 py-3 text-sm"
                       >
-                        <button class="min-w-0 truncate text-left font-medium hover:underline" style="color:var(--color-text-primary)" @click="irAlPrestamo(payment.loanId)">
-                          {{ payment.nombre }}<span v-if="payment.nota" class="font-normal" style="color:var(--color-text-muted)"> · {{ payment.nota }}</span>
-                        </button>
+                        <div class="min-w-0 flex-1">
+                          <button class="block max-w-full truncate text-left font-medium hover:underline" style="color:var(--color-text-primary)" @click="irAlPrestamo(payment.loanId)">
+                            {{ payment.nombre }}<span v-if="payment.nota" class="font-normal" style="color:var(--color-text-muted)"> · {{ payment.nota }}</span>
+                          </button>
+                          <span
+                            class="mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                            :style="payment.estado === 'pagado'
+                              ? 'background:var(--color-success-bg);color:var(--color-success)'
+                              : 'background:var(--color-brand-light);color:var(--color-brand-strong)'"
+                          >{{ payment.estado === 'pagado' ? 'Finalizado' : 'En proceso' }}</span>
+                        </div>
                         <span class="shrink-0 font-mono font-semibold" style="color:var(--color-success)">
                           {{ formatCurrency(payment.amountCents / 100) }}
                         </span>
@@ -637,6 +645,7 @@ const calendarCells = computed(() => {
             nombre,
             nota: payment.nota || '',
             amountCents: Math.round(Number(payment.monto) * 100),
+            estado: loan.estado,
             payerKey: loan.cliente_id ? `cliente-${loan.cliente_id}` : `nombre-${normalizedName}`,
           }
         })
