@@ -30,3 +30,10 @@ app.directive('responsive-table', {
   updated: applyResponsiveTableLabels,
 })
 app.mount('#app')
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}service-worker.js`, { scope: import.meta.env.BASE_URL })
+      .catch((error) => console.error('No se pudo registrar el service worker:', error))
+  })
+}

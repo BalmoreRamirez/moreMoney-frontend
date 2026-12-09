@@ -165,6 +165,8 @@
             <span class="capitalize">{{ todayLabel }}</span>
           </div>
 
+          <InstallAppButton />
+
           <button
             class="inline-flex topbar-icon-btn"
             :title="isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
@@ -265,6 +267,7 @@ import { useTheme } from '../composables/useTheme'
 import { useInactivityTimeout } from '../composables/useInactivityTimeout'
 import { useToast } from '../composables/useToast'
 import ToastContainer from '../components/ToastContainer.vue'
+import InstallAppButton from '../components/InstallAppButton.vue'
 import iconoPlataforma from '../assets/moreMoney.svg'
 
 const route     = useRoute()
@@ -366,6 +369,8 @@ const todayLabel = computed(() =>
 <style scoped>
 /* Barra superior */
 .app-topbar {
+  min-height: calc(72px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   box-shadow: 0 2px 12px rgba(48,43,83,0.035);
@@ -459,6 +464,8 @@ const todayLabel = computed(() =>
 }
 
 .app-sidebar {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   border-right: 1px solid var(--sidebar-border);
   background: var(--sidebar-bg);
   box-shadow: 4px 0 20px rgba(48,43,83,0.035);

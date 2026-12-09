@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [vue()],
     build: {
+      manifest: true,
       rollupOptions: {
         output: {
           manualChunks(id) {

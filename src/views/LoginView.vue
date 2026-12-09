@@ -34,6 +34,9 @@
 
     <!-- ── Panel derecho (formulario) ─────────────────────── -->
     <div class="right-panel">
+      <div class="login-install">
+        <InstallAppButton />
+      </div>
       <div class="form-box fintech-card px-6 py-8 sm:px-8 sm:py-9">
         <div class="mobile-brand" aria-label="moreMoney">
           <div class="mobile-brand-icon">
@@ -129,6 +132,7 @@ import { computed } from 'vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import InstallAppButton from '../components/InstallAppButton.vue'
 
 const router    = useRouter()
 const authStore = useAuthStore()
@@ -253,12 +257,19 @@ async function handleLogin() {
 
 /* ── Panel derecho ──────────────────────────────────── */
 .right-panel {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   padding: 24px 16px;
   background: var(--color-primary);
+}
+.login-install {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  z-index: 2;
 }
 @media (min-width: 900px) {
   .right-panel {

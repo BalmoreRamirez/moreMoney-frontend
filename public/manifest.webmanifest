@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "MoreMoney",
+  "short_name": "MoreMoney",
+  "description": "Finanzas personales",
+  "lang": "es-SV",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F4FA",
+  "theme_color": "#F5F4FA",
+  "icons": [
+    { "src": "./moremoney-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./moremoney-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
