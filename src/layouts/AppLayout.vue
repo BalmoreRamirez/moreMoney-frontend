@@ -166,6 +166,7 @@
           </div>
 
           <InstallAppButton />
+          <PushReminderSettings />
 
           <button
             class="inline-flex topbar-icon-btn"
@@ -268,6 +269,7 @@ import { useInactivityTimeout } from '../composables/useInactivityTimeout'
 import { useToast } from '../composables/useToast'
 import ToastContainer from '../components/ToastContainer.vue'
 import InstallAppButton from '../components/InstallAppButton.vue'
+import PushReminderSettings from '../components/PushReminderSettings.vue'
 import iconoPlataforma from '../assets/moreMoney.svg'
 
 const route     = useRoute()
