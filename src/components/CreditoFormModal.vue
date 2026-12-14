@@ -67,7 +67,7 @@
 
           <div v-if="origen === 'tarjeta'">
             <FloatLabel variant="on" class="block w-full"><select v-model.number="form.tarjeta_id" id="float-CreditoFormModal-tarjeta_id" required class="fintech-input w-full" :class="{ 'p-filled': form.tarjeta_id !== '' && form.tarjeta_id != null }">
-              <option v-for="t in tarjetasConCuentaPago" :key="t.id" :value="t.id">{{ t.nombre }} — disponible {{ formatCurrency(t.saldo_disponible) }}</option>
+              <option v-for="t in tarjetasConCuentaPago" :key="t.id" :value="t.id">{{ t.nombre }} — disponible {{ formatCurrency(disponibleParaCredito(t)) }}</option>
             </select><label for="float-CreditoFormModal-tarjeta_id" class="text-xs" style="color:var(--color-text-secondary)">Tarjeta<span aria-hidden="true" style="color:var(--color-danger)"> *</span></label></FloatLabel>
             <p v-if="!tarjetasConCuentaPago.length" class="mt-1 text-[11px]" style="color:var(--color-danger)">Ninguna tarjeta tiene cuenta de pago configurada.</p>
             <p v-else-if="excedeDisponible" class="mt-1 text-[11px]" style="color:var(--color-danger)">El capital supera el disponible de la tarjeta.</p>
@@ -165,9 +165,21 @@ const ORIGENES = [{ value: 'banco', label: 'Banco directo' }, { value: 'tarjeta'
 const origen = ref('banco')
 const tarjetasConCuentaPago = computed(() => tarjetasStore.todas.filter(t => t.cuenta_pago_id))
 const tarjetaElegida = computed(() => tarjetasConCuentaPago.value.find(t => t.id === form.value.tarjeta_id))
-const excedeDisponible = computed(() => origen.value === 'tarjeta'
-  && !!tarjetaElegida.value
-  && parseFloat(form.value.capital) > parseFloat(tarjetaElegida.value.saldo_disponible))
+function disponibleParaCredito(tarjeta) {
+  const disponibleActual = Number(tarjeta.saldo_disponible)
+  const creditoActualEnTarjeta = props.credito
+    && Number(props.credito.tarjeta_id) === Number(tarjeta.id)
+    ? Number(props.credito.capital)
+    : 0
+  const disponible = disponibleActual + creditoActualEnTarjeta
+  return Number.isFinite(disponible) ? Math.round(disponible * 100) / 100 : 0
+}
+const excedeDisponible = computed(() => {
+  if (origen.value !== 'tarjeta' || !tarjetaElegida.value) return false
+  const capitalCentavos = Math.round(Number(form.value.capital) * 100)
+  const disponibleCentavos = Math.round(disponibleParaCredito(tarjetaElegida.value) * 100)
+  return Number.isFinite(capitalCentavos) && capitalCentavos > disponibleCentavos
+})
 
 const today = todayDateInput()
 const form  = ref({
