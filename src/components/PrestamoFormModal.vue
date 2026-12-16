@@ -52,8 +52,9 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
 
-              <FloatLabel variant="on" class="block w-full"><input v-model="form.fecha_inicio" id="float-PrestamoFormModal-fecha_inicio" type="date" required class="fintech-input w-full" :class="{ 'p-filled': form.fecha_inicio !== '' && form.fecha_inicio != null }" :aria-invalid="v$.fecha_inicio.$error" @blur="v$.fecha_inicio.$touch()" /><label for="float-PrestamoFormModal-fecha_inicio" class="text-xs" style="color:var(--color-text-muted)">Fecha de inicio<span aria-hidden="true" style="color:var(--color-danger)"> *</span></label></FloatLabel>
+              <FloatLabel variant="on" class="block w-full"><input v-model="form.fecha_inicio" id="float-PrestamoFormModal-fecha_inicio" type="date" required :readonly="!editData" class="fintech-input w-full" :class="{ 'p-filled': form.fecha_inicio !== '' && form.fecha_inicio != null }" :aria-invalid="v$.fecha_inicio.$error" @blur="v$.fecha_inicio.$touch()" /><label for="float-PrestamoFormModal-fecha_inicio" class="text-xs" style="color:var(--color-text-muted)">Fecha de inicio<span aria-hidden="true" style="color:var(--color-danger)"> *</span></label></FloatLabel>
               <p v-if="v$.fecha_inicio.$error" class="mt-1 text-[11px]" style="color:var(--color-danger)">{{ v$.fecha_inicio.$errors[0].$message }}</p>
+              <p v-else-if="!editData" class="mt-1 text-[10px]" style="color:var(--color-text-secondary)">Inicia el día siguiente al registro.</p>
             </div>
             <div>
 
@@ -104,13 +105,22 @@
 </template>
 
 <script setup>
-import { todayDateInput } from '../utils/dates'
 import { ref, reactive, computed, watch } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { decimal, helpers, integer, maxValue, minValue, required, requiredIf } from '@vuelidate/validators'
 import { useCuentasStore } from '../stores/cuentas'
 import { formatCurrency } from '../utils/currency'
 import api from '../utils/api'
+
+function fechaInicioSiguienteRegistro() {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/El_Salvador', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date())
+  const valores = Object.fromEntries(partes.map(parte => [parte.type, parte.value]))
+  const fecha = new Date(`${valores.year}-${valores.month}-${valores.day}T00:00:00Z`)
+  fecha.setUTCDate(fecha.getUTCDate() + 1)
+  return fecha.toISOString().slice(0, 10)
+}
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -128,7 +138,7 @@ const form = reactive({
   cliente_id:      'nuevo',
   capital:         '',
   tasa_display:    '',
-  fecha_inicio:    todayDateInput(),
+  fecha_inicio:    fechaInicioSiguienteRegistro(),
   dias_duracion:   '',
   cuenta_id:       '',
 })
@@ -201,7 +211,7 @@ watch(() => props.modelValue, (open) => {
       cuenta_id:       props.editData.cuenta_id,
     })
   } else {
-    Object.assign(form, { deudor_nombre: '', cliente_contacto: '', cliente_id: 'nuevo', capital: '', tasa_display: '', fecha_inicio: todayDateInput(), dias_duracion: '', cuenta_id: '' })
+    Object.assign(form, { deudor_nombre: '', cliente_contacto: '', cliente_id: 'nuevo', capital: '', tasa_display: '', fecha_inicio: fechaInicioSiguienteRegistro(), dias_duracion: '', cuenta_id: '' })
   }
   v$.value.$reset()
 })
