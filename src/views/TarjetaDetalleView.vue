@@ -139,10 +139,14 @@
           v-for="q in vencidoCuotas"
           :key="'vq-' + q.cuotaId"
           class="purchase-row flex items-center justify-between px-5 py-3 gap-3"
+          :style="{ background: q.tipo === 'credito' ? 'var(--color-brand-light)' : 'var(--color-success-bg)' }"
         >
           <div class="min-w-0 flex-1">
             <p class="text-sm font-medium truncate" style="color:var(--color-text-primary)">{{ q.nombre }}</p>
-            <p class="text-[11px]" style="color:var(--color-text-muted)">Cuota {{ q.numeroCuota }}/{{ q.totalCuotas }} · venció {{ formatDate(q.fecha) }}</p>
+            <p class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px]" style="color:var(--color-text-muted)">
+              <span class="rounded-full px-1.5 py-0.5 font-semibold" :style="q.tipo === 'credito' ? 'background:var(--color-brand-light);color:var(--color-brand)' : 'background:var(--color-success-bg);color:var(--color-success)'">{{ q.tipo === 'credito' ? 'Crédito' : 'Tasa cero' }}</span>
+              Cuota {{ q.numeroCuota }}/{{ q.totalCuotas }} · venció {{ formatDate(q.fecha) }}
+            </p>
           </div>
           <span class="font-mono text-sm font-semibold shrink-0" style="color:var(--color-danger)">{{ formatCurrency(q.monto) }}</span>
         </div>
@@ -165,8 +169,8 @@
                 </div>
               </div>
               <div class="text-right">
-                <p class="font-mono text-lg font-bold leading-tight" style="color:var(--color-alert)">{{ formatCurrency(totalCorteAPagar) }}</p>
-                <p class="text-[11px]" style="color:var(--color-text-muted)">{{ corteAPagar.length }} compra{{ corteAPagar.length !== 1 ? 's' : '' }}</p>
+                <p class="font-mono text-lg font-bold leading-tight" style="color:var(--color-alert)">{{ formatCurrency(totalCorteAPagar + totalCuotasCorte) }}</p>
+                <p class="text-[11px]" style="color:var(--color-text-muted)">{{ corteAPagar.length + cuotasCorteActual.length }} concepto{{ corteAPagar.length + cuotasCorteActual.length !== 1 ? 's' : '' }}</p>
               </div>
             </div>
             <div class="mt-3 grid grid-cols-2 gap-2">
@@ -187,12 +191,16 @@
             </div>
           </div>
 
-          <div v-if="!corteAPagar.length" class="flex items-center justify-center gap-2 py-8 text-sm" style="color:var(--color-text-muted)">
+          <div v-if="!corteAPagar.length && !cuotasCorteActual.length" class="flex items-center justify-center gap-2 py-8 text-sm" style="color:var(--color-text-muted)">
             <span class="material-symbols-outlined text-[18px]">check_circle</span>
             Sin compras pendientes en este corte
           </div>
 
           <div v-else>
+            <div v-if="corteAPagar.length" class="flex items-center justify-between px-5 pt-3 pb-1.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider" style="color:var(--color-text-muted)">Compras normales</p>
+              <span class="text-[10px] font-medium" style="color:var(--color-text-muted)">{{ corteAPagar.length }}</span>
+            </div>
             <div
               v-for="c in corteAPagar"
               :key="c.id"
@@ -213,24 +221,25 @@
               <span class="font-mono text-sm font-semibold shrink-0" style="color:var(--color-alert)">{{ formatCurrency(c.monto) }}</span>
             </div>
 
-            <!-- Tasa cero cuotas del corte actual -->
-            <template v-if="cuotasCorteActual.length">
-              <div class="px-5 py-2 text-[10px] font-semibold uppercase tracking-wider"
-                style="background:var(--color-surface-mid);color:var(--color-text-muted)">
-                Cuotas tasa cero y créditos
+            <div v-if="cuotasCorteActual.length" class="flex items-center justify-between px-5 pt-3 pb-1.5" :class="corteAPagar.length ? 'border-t mt-1' : ''" style="border-color:var(--color-border)">
+              <p class="text-[10px] font-semibold uppercase tracking-wider" style="color:var(--color-text-muted)">Pagos de tasa cero y créditos</p>
+              <span class="text-[10px] font-medium" style="color:var(--color-text-muted)">{{ cuotasCorteActual.length }}</span>
+            </div>
+            <div
+              v-for="q in cuotasCorteActual"
+              :key="'q-' + q.cuotaId"
+              class="purchase-row flex items-center justify-between px-5 py-3 gap-3"
+              :style="{ borderLeft: `3px solid var(${q.tipo === 'credito' ? '--color-brand' : '--color-success'})` }"
+            >
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate" style="color:var(--color-text-primary)">{{ q.nombre }}</p>
+                <p class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px]" style="color:var(--color-text-muted)">
+                  <span class="rounded-full px-1.5 py-0.5 font-semibold" :style="q.tipo === 'credito' ? 'background:var(--color-brand-light);color:var(--color-brand)' : 'background:var(--color-success-bg);color:var(--color-success)'">{{ q.tipo === 'credito' ? 'Crédito' : 'Tasa cero' }}</span>
+                  Cuota {{ q.numeroCuota }}/{{ q.totalCuotas }} · {{ formatDate(q.fecha) }}
+                </p>
               </div>
-              <div
-                v-for="q in cuotasCorteActual"
-                :key="'q-' + q.cuotaId"
-                class="purchase-row flex items-center justify-between px-5 py-3 gap-3"
-              >
-                <div class="min-w-0 flex-1">
-                  <p class="text-sm font-medium truncate" style="color:var(--color-text-primary)">{{ q.nombre }}</p>
-                  <p class="text-[11px]" style="color:var(--color-text-muted)">Cuota {{ q.numeroCuota }}/{{ q.totalCuotas }} · {{ formatDate(q.fecha) }}</p>
-                </div>
-                <span class="font-mono text-sm font-semibold shrink-0" style="color:var(--color-alert)">{{ formatCurrency(q.monto) }}</span>
-              </div>
-            </template>
+              <span class="font-mono text-sm font-semibold shrink-0" style="color:var(--color-alert)">{{ formatCurrency(q.monto) }}</span>
+            </div>
 
             <!-- Total -->
             <div class="flex items-center justify-between px-5 py-3" style="background:var(--color-surface-mid);border-top:1px solid var(--color-border)">
@@ -282,6 +291,10 @@
           </div>
 
           <div v-else>
+            <div v-if="corteEnProceso.length" class="flex items-center justify-between px-5 pt-3 pb-1.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider" style="color:var(--color-text-muted)">Compras normales</p>
+              <span class="text-[10px] font-medium" style="color:var(--color-text-muted)">{{ corteEnProceso.length }}</span>
+            </div>
             <div
               v-for="c in corteEnProceso"
               :key="c.id"
@@ -301,14 +314,22 @@
               </div>
               <span class="font-mono text-sm font-semibold shrink-0" style="color:var(--color-brand)">{{ formatCurrency(c.monto) }}</span>
             </div>
+            <div v-if="cuotasEnProceso.length" class="flex items-center justify-between px-5 pt-3 pb-1.5" :class="corteEnProceso.length ? 'border-t mt-1' : ''" style="border-color:var(--color-border)">
+              <p class="text-[10px] font-semibold uppercase tracking-wider" style="color:var(--color-text-muted)">Pagos de tasa cero y créditos</p>
+              <span class="text-[10px] font-medium" style="color:var(--color-text-muted)">{{ cuotasEnProceso.length }}</span>
+            </div>
             <div
               v-for="q in cuotasEnProceso"
               :key="'ep-' + q.cuotaId"
               class="purchase-row flex items-center justify-between px-5 py-3 gap-3"
+              :style="{ borderLeft: `3px solid var(${q.tipo === 'credito' ? '--color-brand' : '--color-success'})` }"
             >
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-medium truncate" style="color:var(--color-text-primary)">{{ q.nombre }}</p>
-                <p class="text-[11px]" style="color:var(--color-text-muted)">Cuota {{ q.numeroCuota }}/{{ q.totalCuotas }} · {{ formatDate(q.fecha) }}</p>
+                <p class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px]" style="color:var(--color-text-muted)">
+                  <span class="rounded-full px-1.5 py-0.5 font-semibold" :style="q.tipo === 'credito' ? 'background:var(--color-brand-light);color:var(--color-brand)' : 'background:var(--color-success-bg);color:var(--color-success)'">{{ q.tipo === 'credito' ? 'Crédito' : 'Tasa cero' }}</span>
+                  Cuota {{ q.numeroCuota }}/{{ q.totalCuotas }} · {{ formatDate(q.fecha) }}
+                </p>
               </div>
               <span class="font-mono text-sm font-semibold shrink-0" style="color:var(--color-brand)">{{ formatCurrency(q.monto) }}</span>
             </div>
@@ -637,12 +658,12 @@ const labelPagoCorteEnProceso = computed(() => formatoFecha(cortes.value?.pagoCo
 // El próximo pago es el del corte a pagar, el mismo que muestra su encabezado.
 const labelProximoPago = computed(() => formatoFecha(pendientes.value?.proximoPago))
 
-// Pendientes de la tarjeta repartidos como el calendario: vencido, a pagar (próximo pago) y en proceso.
+// Los pagos de tasa cero y créditos también entran en los cortes con una
+// presentación diferenciada; sus pestañas inferiores conservan el detalle de cada plan.
 const comprasPendientes = computed(() =>
   (data.value?.compras_normales ?? []).filter(c => c.estado === 'pendiente')
 )
 
-// Todas las cuotas pendientes (tasa cero activas y créditos activos sobre esta tarjeta).
 const cuotasPendientes = computed(() => {
   const result = []
   for (const c of (data.value?.compras_tasa_cero ?? [])) {
@@ -650,7 +671,7 @@ const cuotasPendientes = computed(() => {
     for (const q of (c.cuotas ?? [])) {
       if (q.estado !== 'pendiente') continue
       result.push({
-        cuotaId: q.id, nombre: c.nombre, numeroCuota: q.numero_cuota, totalCuotas: c.total_cuotas,
+        cuotaId: q.id, tipo: 'tasa_cero', nombre: c.nombre, numeroCuota: q.numero_cuota, totalCuotas: c.total_cuotas,
         fecha: q.fecha_estimada_pago, monto: parseFloat(q.monto_cuota),
       })
     }
@@ -660,7 +681,7 @@ const cuotasPendientes = computed(() => {
     for (const q of (cr.cuotas ?? [])) {
       if (q.estado !== 'pendiente') continue
       result.push({
-        cuotaId: 'cr-' + q.id, nombre: cr.nombre + ' (crédito)', numeroCuota: q.numero_cuota, totalCuotas: cr.num_cuotas,
+        cuotaId: 'cr-' + q.id, tipo: 'credito', nombre: cr.nombre, numeroCuota: q.numero_cuota, totalCuotas: cr.num_cuotas,
         fecha: q.fecha_estimada, monto: parseFloat(q.monto_total_cuota),
       })
     }
